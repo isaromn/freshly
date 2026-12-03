@@ -52,7 +52,8 @@ People who live alone waste the most food per person, and young adults waste mor
 ## Judge's walkthrough (2 minutes)
 
 Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/releases/latest), or
-[run it from source](#getting-started). **No API key is needed** for steps 1 to 5.
+[run it from source](#getting-started). The release builds include a **temporary Gemini key for the judging
+period**, so the AI scanner and AI recipes work out of the box. Steps 1 to 5 need no key at all.
 
 1. Open **Scanner** and tap **Load sample receipt (Demo Mode)**. Edit anything you like and tap
    **Add 5 items to my pantry**. Food that expires soon triggers an alert a few seconds later.
@@ -62,8 +63,9 @@ Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/re
 4. Open **Impact** to see the money saved and lost (COP or USD), and the **Shopping** list, which now
    suggests what ran out.
 5. Tap the gear on **Pantry** to open **Settings**: change when alerts arrive and tap **Send a test alert**.
-6. Optional: add a Gemini key and scan a real receipt or your fridge. Without a key, recipes come from the
-   offline engine.
+6. Scan a real receipt or a photo of your fridge with **Take photo** or **Choose from gallery**. If the temporary
+   key has expired, paste your own [free Gemini API key](https://aistudio.google.com/apikey) in
+   **Settings → AI features (Gemini)**; it is stored only on that device.
 
 ## Kotlin Multiplatform highlights
 
@@ -77,23 +79,25 @@ Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/re
   ViewModels all live in `commonMain`; about **95%** of the Kotlin code is shared.
 
 ```kotlin
-// commonMain: one contract for local notifications
+// commonMain: one contract for every platform
 expect class NotificationService : ExpirationNotifier {
-    override suspend fun scheduleExpirationAlert(item: PantryItem, daysBefore: Int, alertHour: Int, notifyIfLate: Boolean)
+    override suspend fun scheduleExpirationAlert(
+        item: PantryItem,
+        daysBefore: Int,
+        alertHour: Int,
+        notifyIfLate: Boolean,
+    )
     override fun cancelNotification(itemId: String)
     override fun showInstantNotification(title: String, message: String)
     override suspend fun requestPermission(): Boolean
 }
-
-// androidMain: a WorkManager job per item, so alerts survive app restarts and reboots
-workManager.enqueueUniqueWork("expiry-${item.id}", ExistingWorkPolicy.REPLACE, request)
-
-// iosMain: a calendar trigger kept by the system
-val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
-
-// jvmMain: a timer while the app lives in the macOS menu bar or the system tray
-timer.schedule(delay = triggerAt - now) { DesktopTray.showMessage(alert.title, alert.message) }
 ```
+
+| Platform | `actual` implementation |
+|---|---|
+| Android | One WorkManager job per item, so alerts survive app restarts and reboots |
+| iOS | A `UNCalendarNotificationTrigger` kept by the system |
+| Desktop | A timer while the app lives in the macOS menu bar or the system tray |
 
 | Same screen, three platforms | | |
 |:---:|:---:|:---:|
@@ -262,7 +266,8 @@ it became Freshly.
 - Android Studio or IntelliJ IDEA with the Kotlin Multiplatform plugin
 - Android SDK (compileSdk 37)
 - macOS with Xcode, for iOS only
-- Optional: a [Gemini API key](https://aistudio.google.com/apikey) (free) for AI scanning and AI recipes
+- Optional: a [Gemini API key](https://aistudio.google.com/apikey) (free) for AI scanning and AI recipes. It can
+  also be entered later in the app, in **Settings → AI features (Gemini)**
 - Optional: an [Unsplash access key](https://unsplash.com/developers) for recipe photos
 
 Without any key the app still works: the scanner has Demo Mode, recipes come from the offline engine and each
@@ -290,6 +295,8 @@ UNSPLASH_ACCESS_KEY=your_unsplash_access_key
 | Android | `local.properties` or environment variable → `BuildConfig` |
 | Desktop | Environment variable, system property or `local.properties` |
 | iOS | `iosApp/iosApp/Info.plist` (keep them empty in commits) |
+
+A Gemini key saved in **Settings → AI features (Gemini)** replaces the built-in one, on any platform.
 
 **Run**
 
@@ -347,8 +354,9 @@ The Compose screens are checked by hand on Android, iOS and Desktop.
 
 - Expiry dates, nutrition, money, CO₂e and equivalences are **estimates** based on averages.
 - Data is stored only on the device; there are no accounts and nothing is synced between devices.
-- The AI scanner needs a Gemini key from each user. A store release would need a small backend so the key never
-  ships inside the app.
+- The release builds carry a temporary Gemini key that will be revoked after the contest; after that, each user
+  can enter their own key in Settings. A store release would need a small backend that keeps the key on a
+  server.
 - The macOS app is built for Apple Silicon and is not signed: the first time, allow it in **System Settings →
   Privacy & Security → Open Anyway**.
 

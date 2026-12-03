@@ -5,8 +5,10 @@ import com.ecoalacena.app.data.notification.AlertingPantryRepository
 import com.ecoalacena.app.data.notification.ExpirationAlertPlanner
 import com.ecoalacena.app.data.notification.PantryAlerts
 import com.ecoalacena.app.data.remote.ai.GeminiConfig
+import com.ecoalacena.app.data.remote.ai.GeminiConfigSource
 import com.ecoalacena.app.data.remote.ai.GeminiRecipeService
 import com.ecoalacena.app.data.remote.ai.GeminiVisionService
+import com.ecoalacena.app.data.remote.ai.UserGeminiConfigSource
 import com.ecoalacena.app.data.remote.ai.geminiJson
 import com.ecoalacena.app.data.remote.image.UnsplashConfig
 import com.ecoalacena.app.data.remote.image.UnsplashPhotoFinder
@@ -71,12 +73,14 @@ val appModule = module {
     }
 
     // Vision AI
-    single { GeminiVisionService(httpClient = get(), config = get<GeminiConfig>()) }
+    // The key saved in Settings wins over the one the app was built with.
+    single<GeminiConfigSource> { UserGeminiConfigSource(buildConfig = get<GeminiConfig>(), settings = get()) }
+    single { GeminiVisionService(httpClient = get(), configSource = get<GeminiConfigSource>()) }
     factory { EstimateExpirationDateUseCase() }
     factory { AnalyzeFoodUseCase(visionService = get(), estimateExpiration = get()) }
 
     // Hybrid recipes: Gemini first, offline templates as a fallback
-    single { GeminiRecipeService(httpClient = get(), config = get<GeminiConfig>()) }
+    single { GeminiRecipeService(httpClient = get(), configSource = get<GeminiConfigSource>()) }
     single<RecipePhotoFinder> { UnsplashPhotoFinder(httpClient = get(), config = get<UnsplashConfig>()) }
     factory { GetHybridRecipeUseCase(repository = get(), recipeService = get(), photoFinder = get()) }
     factory { ConsumeRecipeIngredientsUseCase(repository = get(), calculateImpact = get()) }
@@ -93,7 +97,13 @@ val appModule = module {
     viewModel { RecipeViewModel(getRecipes = get(), repository = get(), consumeIngredients = get()) }
     viewModel { ImpactViewModel(repository = get(), calculateImpact = get()) }
     viewModel { ShoppingViewModel(shoppingList = get(), shareText = get<ShareService>()::shareText) }
-    viewModel { SettingsViewModel(settings = get(), notifier = get()) }
+    viewModel {
+        SettingsViewModel(
+            settings = get(),
+            notifier = get(),
+            hasBuiltInGeminiKey = get<GeminiConfig>().apiKey.isNotBlank(),
+        )
+    }
 }
 
 /**

@@ -45,4 +45,12 @@ class FakeSettingsRepository(initial: NotificationSettings = NotificationSetting
     override suspend fun saveNotificationSettings(settings: NotificationSettings) {
         this.settings.value = settings
     }
+
+    val geminiApiKey = MutableStateFlow("")
+
+    override fun observeGeminiApiKey(): Flow<String> = geminiApiKey
+
+    override suspend fun saveGeminiApiKey(key: String) {
+        geminiApiKey.value = key.trim()
+    }
 }

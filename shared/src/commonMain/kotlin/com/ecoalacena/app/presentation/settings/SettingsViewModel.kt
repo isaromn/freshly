@@ -9,9 +9,10 @@ import com.ecoalacena.app.domain.model.NotificationSettings
 import com.ecoalacena.app.domain.repository.SettingsRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,12 +24,29 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val settings: SettingsRepository,
     private val notifier: ExpirationNotifier,
+    /** Whether the app was built with a Gemini key (local.properties, environment or Info.plist). */
+    private val hasBuiltInGeminiKey: Boolean = false,
     private val strings: () -> AppStrings = ::currentStrings,
 ) : ViewModel() {
 
-    val state: StateFlow<SettingsState> = settings.observeNotificationSettings()
-        .map { SettingsState(isLoading = false, settings = it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsState())
+    private val geminiKeyDraft = MutableStateFlow("")
+
+    val state: StateFlow<SettingsState> = combine(
+        settings.observeNotificationSettings(),
+        settings.observeGeminiApiKey(),
+        geminiKeyDraft,
+    ) { notifications, userKey, draft ->
+        SettingsState(
+            isLoading = false,
+            settings = notifications,
+            geminiKeySource = when {
+                userKey.isNotBlank() -> GeminiKeySource.USER
+                hasBuiltInGeminiKey -> GeminiKeySource.BUILT_IN
+                else -> GeminiKeySource.NONE
+            },
+            geminiKeyDraft = draft,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsState())
 
     private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
@@ -46,6 +64,23 @@ class SettingsViewModel(
             is SettingsIntent.HouseholdUpdatesToggled -> update { it.copy(householdUpdates = intent.enabled) }
             SettingsIntent.SendTestAlert -> askPermission(PendingAction.TEST_ALERT)
             is SettingsIntent.PermissionResult -> onPermissionResult(intent.granted)
+            is SettingsIntent.GeminiKeyChanged -> geminiKeyDraft.value = intent.text.trim()
+            SettingsIntent.SaveGeminiKey -> saveGeminiKey()
+            SettingsIntent.RemoveGeminiKey -> viewModelScope.launch {
+                settings.saveGeminiApiKey("")
+                _effects.trySend(SettingsEffect.ShowMessage(strings().geminiKeyRemoved))
+            }
+        }
+    }
+
+    private fun saveGeminiKey() {
+        val key = geminiKeyDraft.value
+        if (key.isBlank()) return
+        viewModelScope.launch {
+            settings.saveGeminiApiKey(key)
+            // The field is emptied so the key is not left on screen.
+            geminiKeyDraft.value = ""
+            _effects.trySend(SettingsEffect.ShowMessage(strings().geminiKeySaved))
         }
     }
 

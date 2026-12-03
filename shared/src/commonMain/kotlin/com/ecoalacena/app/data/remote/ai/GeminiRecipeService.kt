@@ -42,10 +42,18 @@ data class GeminiRecipeResult(
  */
 class GeminiRecipeService(
     private val httpClient: HttpClient,
-    private val config: GeminiConfig,
+    /** Read on every request, so a key saved in Settings is used right away. */
+    private val configSource: GeminiConfigSource,
     /** Language of the app, read on every request, so the recipe matches the UI. */
     private val language: () -> AppLanguage = ::currentLanguage,
 ) {
+
+    /** With a fixed configuration (tests, tools). */
+    constructor(
+        httpClient: HttpClient,
+        config: GeminiConfig,
+        language: () -> AppLanguage = ::currentLanguage,
+    ) : this(httpClient, GeminiConfigSource { config }, language)
 
     /**
      * @param ingredientLines one line per ingredient, most urgent first,
@@ -94,7 +102,7 @@ class GeminiRecipeService(
             ),
         )
 
-        val text = httpClient.requestGeminiText(config, request)
+        val text = httpClient.requestGeminiText(configSource.current(), request)
 
         return decodeGeminiJson<GeminiRecipeResult>(text)
     }

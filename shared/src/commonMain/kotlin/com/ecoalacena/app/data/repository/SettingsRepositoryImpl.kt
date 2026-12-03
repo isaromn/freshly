@@ -39,7 +39,20 @@ class SettingsRepositoryImpl(
         }
     }
 
+    override fun observeGeminiApiKey(): Flow<String> =
+        queries.selectSettings()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.firstOrNull { it.settingKey == KEY_GEMINI_API_KEY }?.settingValue.orEmpty() }
+            .distinctUntilChanged()
+
+    override suspend fun saveGeminiApiKey(key: String) {
+        withContext(dispatcher) { queries.upsertSetting(KEY_GEMINI_API_KEY, key.trim()) }
+    }
+
     private companion object {
+        /** Stored only in the local database of this device, never sent anywhere but Gemini. */
+        const val KEY_GEMINI_API_KEY = "gemini.apiKey"
         const val KEY_ENABLED = "notifications.enabled"
         const val KEY_LEAD = "notifications.lead"
         const val KEY_ALERT_HOUR = "notifications.alertHour"
