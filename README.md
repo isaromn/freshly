@@ -342,7 +342,7 @@ Line coverage measured with [Kover](https://github.com/Kotlin/kotlinx-kover) on 
 | Code | Coverage |
 |---|---|
 | Domain (models, use cases, recipe engine) | 98% |
-| Everything except Compose screens | 86% |
+| Everything except Compose screens | 83% |
 | Whole shared module, Compose screens included | 43% |
 
 The Compose screens are checked by hand on Android, iOS and Desktop.
