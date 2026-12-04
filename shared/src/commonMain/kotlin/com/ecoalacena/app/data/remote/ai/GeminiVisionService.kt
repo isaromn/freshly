@@ -37,21 +37,12 @@ internal val geminiJson = Json {
  */
 class GeminiVisionService(
     private val httpClient: HttpClient,
-    /** Read on every request, so a key saved in Settings is used right away. */
-    private val configSource: GeminiConfigSource,
+    private val config: GeminiConfig,
     /** Language of the app, read on every request, so the product names match the UI. */
     private val language: () -> AppLanguage = ::currentLanguage,
     /** Today's date goes in the prompt, so the model can read two-digit years on receipts. */
     private val nowMillis: () -> Long = ::currentEpochMillis,
 ) {
-
-    /** With a fixed configuration (tests, tools). */
-    constructor(
-        httpClient: HttpClient,
-        config: GeminiConfig,
-        language: () -> AppLanguage = ::currentLanguage,
-        nowMillis: () -> Long = ::currentEpochMillis,
-    ) : this(httpClient, GeminiConfigSource { config }, language, nowMillis)
 
     /** Analyses raw image bytes (JPEG, PNG or WEBP). */
     suspend fun analyzeImage(
@@ -79,7 +70,6 @@ class GeminiVisionService(
         base64Image: String,
         mimeType: String,
     ): GeminiAnalysisResponse {
-        val config = configSource.current()
         if (config.apiKey.isBlank()) throw GeminiException.MissingApiKey()
         if (base64Image.length > MAX_BASE64_LENGTH) throw GeminiException.ImageTooLarge()
 

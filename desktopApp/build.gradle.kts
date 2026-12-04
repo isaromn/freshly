@@ -1,4 +1,3 @@
-import java.util.Properties
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -17,17 +16,6 @@ dependencies {
     implementation(libs.compose.uiToolingPreview)
 }
 
-// API keys for the packaged app, read from local.properties (git-ignored) or environment variables,
-// like the Android build. They never live in the repository. Without them the app still works with
-// Demo Mode, the offline recipes and the key users can save in Settings.
-val localProperties: Properties = Properties().also { properties ->
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { properties.load(it) }
-}
-
-fun localSecret(name: String): String =
-    localProperties.getProperty(name)?.takeIf { it.isNotBlank() } ?: System.getenv(name).orEmpty()
-
 compose.desktop {
     application {
         mainClass = "com.ecoalacena.app.MainKt"
@@ -35,12 +23,6 @@ compose.desktop {
         // (other JVMs do not know this option and would refuse to start).
         if (System.getProperty("os.name").startsWith("Mac")) {
             jvmArgs += listOf("-Xdock:name=Freshly")
-        }
-        // A packaged app has no local.properties next to it: the keys travel as system properties,
-        // which Main.kt reads first after the environment.
-        listOf("GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY").forEach { name ->
-            val value = localSecret(name)
-            if (value.isNotBlank()) jvmArgs += "-D$name=$value"
         }
 
         nativeDistributions {

@@ -1,27 +1,9 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
 }
-
-// API keys for local development. Define them in local.properties (which is git-ignored)
-// or as environment variables. Never commit a real key.
-val localProperties: Properties = Properties().also { properties ->
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        file.inputStream().use { properties.load(it) }
-    }
-}
-
-fun localSecret(name: String): String =
-    localProperties.getProperty(name) ?: System.getenv(name) ?: ""
-
-val geminiApiKey: String = localSecret("GEMINI_API_KEY")
-
-// Optional: recipe photos from Unsplash. Without it recipes show their local illustrations.
-val unsplashAccessKey: String = localSecret("UNSPLASH_ACCESS_KEY")
 
 kotlin {
     compilerOptions {
@@ -48,9 +30,6 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
-
-        buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
-        buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashAccessKey\"")
     }
     packaging {
         resources {
@@ -72,6 +51,5 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }

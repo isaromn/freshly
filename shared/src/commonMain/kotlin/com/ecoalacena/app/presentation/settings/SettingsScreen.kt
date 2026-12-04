@@ -13,20 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -35,28 +28,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ecoalacena.app.domain.model.AlertLead
@@ -131,15 +115,11 @@ private fun SettingsContent(
 
                 if (twoColumns) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            AlertsCard(state.settings, onIntent)
-                            GeminiKeyCard(state, onIntent)
-                        }
+                        AlertsCard(state.settings, onIntent, Modifier.weight(1f))
                         HouseholdColumn(state.settings, onIntent, Modifier.weight(1f))
                     }
                 } else {
                     AlertsCard(state.settings, onIntent)
-                    GeminiKeyCard(state, onIntent)
                     HouseholdColumn(state.settings, onIntent)
                 }
             }
@@ -208,95 +188,6 @@ private fun AlertsCard(
         }
     }
 }
-
-/**
- * The user's own Gemini API key, for builds that ship without one (the release APK and installers).
- * The saved key is never shown again: the field only takes a new one.
- */
-@Composable
-private fun GeminiKeyCard(
-    state: SettingsState,
-    onIntent: (SettingsIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val strings = LocalAppStrings.current
-    val uriHandler = LocalUriHandler.current
-    var showKey by remember { mutableStateOf(false) }
-    val status = when (state.geminiKeySource) {
-        GeminiKeySource.USER -> strings.geminiKeyStatusUser
-        GeminiKeySource.BUILT_IN -> strings.geminiKeyStatusBuiltIn
-        GeminiKeySource.NONE -> strings.geminiKeyStatusNone
-    }
-
-    SettingsCard(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(strings.geminiKeyTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(
-                    text = status,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (state.geminiKeySource == GeminiKeySource.NONE) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                )
-            }
-        }
-        Text(
-            text = strings.geminiKeyHint,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = state.geminiKeyDraft,
-            onValueChange = { onIntent(SettingsIntent.GeminiKeyChanged(it)) },
-            label = { Text(strings.geminiKeyLabel) },
-            singleLine = true,
-            visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onIntent(SettingsIntent.SaveGeminiKey) }),
-            trailingIcon = {
-                IconButton(onClick = { showKey = !showKey }) {
-                    Icon(
-                        imageVector = if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (showKey) strings.geminiKeyHide else strings.geminiKeyShow,
-                    )
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Button(
-                onClick = { onIntent(SettingsIntent.SaveGeminiKey) },
-                enabled = state.geminiKeyDraft.isNotBlank(),
-            ) {
-                Text(strings.geminiKeySave)
-            }
-            TextButton(onClick = { uriHandler.openUri(GEMINI_KEY_URL) }) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(strings.geminiKeyGetFree)
-            }
-            if (state.geminiKeySource == GeminiKeySource.USER) {
-                TextButton(onClick = { onIntent(SettingsIntent.RemoveGeminiKey) }) {
-                    Text(strings.geminiKeyRemove)
-                }
-            }
-        }
-    }
-}
-
-/** Google AI Studio page where anyone can create a free Gemini API key. */
-private const val GEMINI_KEY_URL = "https://aistudio.google.com/apikey"
 
 /** Household updates, the test alert and what the alerts can and cannot do. */
 @Composable

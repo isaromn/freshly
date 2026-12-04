@@ -15,11 +15,3 @@ data class GeminiConfig(
 )
 
 const val DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-
-/**
- * Where the Gemini services read their [GeminiConfig] from, on every request. The app uses
- * [UserGeminiConfigSource], so a key typed in Settings works right away, without restarting.
- */
-fun interface GeminiConfigSource {
-    suspend fun current(): GeminiConfig
-}

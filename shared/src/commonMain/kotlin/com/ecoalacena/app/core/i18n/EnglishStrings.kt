@@ -274,8 +274,7 @@ object EnglishStrings : AppStrings {
     override val demoLoadError = "Couldn't load the sample receipt."
 
     // ---- Gemini errors ----
-    override val geminiNoKey =
-        "AI scanning needs a Gemini API key: add yours in Settings (gear on the Pantry screen), or use Demo Mode."
+    override val geminiNoKey = "The Gemini API key is not configured (GEMINI_API_KEY)."
     override val geminiInvalidKey = "The Gemini API key is invalid or lacks permissions."
     override val geminiModelUnavailable =
         "The configured Gemini model is no longer available. Change the model in GeminiConfig."
@@ -390,7 +389,7 @@ object EnglishStrings : AppStrings {
 
     // ---- Settings ----
     override val settingsTitle = "Settings"
-    override val settingsSubtitle = "Notifications, alerts and AI"
+    override val settingsSubtitle = "Notifications and alerts"
     override val openSettings = "Open settings"
     override val notificationsEnabled = "Notifications"
     override val notificationsEnabledHint = "Alerts about food that is about to expire"
@@ -415,20 +414,6 @@ object EnglishStrings : AppStrings {
         "Alerts are stored on this device. On a computer, closing the window keeps Freshly in the menu bar " +
             "so alerts still arrive; quitting it stops them until you open it again. " +
             "Household updates do not sync between devices: share your list from the Shopping tab."
-    override val geminiKeyTitle = "AI features (Gemini)"
-    override val geminiKeyHint =
-        "AI receipt scanning and AI recipes need a free Gemini API key. It is stored only on this device."
-    override val geminiKeyLabel = "Gemini API key"
-    override val geminiKeySave = "Save key"
-    override val geminiKeyRemove = "Remove my key"
-    override val geminiKeyGetFree = "Get a free key"
-    override val geminiKeyShow = "Show key"
-    override val geminiKeyHide = "Hide key"
-    override val geminiKeyStatusUser = "On: using your key"
-    override val geminiKeyStatusBuiltIn = "On: using the key this app was built with"
-    override val geminiKeyStatusNone = "Off: Demo Mode and offline recipes only"
-    override val geminiKeySaved = "Key saved. AI scanning and AI recipes are on."
-    override val geminiKeyRemoved = "Your key was removed from this device."
 
     // ---- Desktop menu bar / tray ----
     override val trayOpen = "Open Freshly"

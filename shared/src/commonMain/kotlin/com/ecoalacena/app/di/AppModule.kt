@@ -1,14 +1,13 @@
 package com.ecoalacena.app.di
 
+import com.ecoalacena.app.core.Secrets
 import com.ecoalacena.app.data.local.DatabaseDriverFactory
 import com.ecoalacena.app.data.notification.AlertingPantryRepository
 import com.ecoalacena.app.data.notification.ExpirationAlertPlanner
 import com.ecoalacena.app.data.notification.PantryAlerts
 import com.ecoalacena.app.data.remote.ai.GeminiConfig
-import com.ecoalacena.app.data.remote.ai.GeminiConfigSource
 import com.ecoalacena.app.data.remote.ai.GeminiRecipeService
 import com.ecoalacena.app.data.remote.ai.GeminiVisionService
-import com.ecoalacena.app.data.remote.ai.UserGeminiConfigSource
 import com.ecoalacena.app.data.remote.ai.geminiJson
 import com.ecoalacena.app.data.remote.image.UnsplashConfig
 import com.ecoalacena.app.data.remote.image.UnsplashPhotoFinder
@@ -73,14 +72,12 @@ val appModule = module {
     }
 
     // Vision AI
-    // The key saved in Settings wins over the one the app was built with.
-    single<GeminiConfigSource> { UserGeminiConfigSource(buildConfig = get<GeminiConfig>(), settings = get()) }
-    single { GeminiVisionService(httpClient = get(), configSource = get<GeminiConfigSource>()) }
+    single { GeminiVisionService(httpClient = get(), config = get<GeminiConfig>()) }
     factory { EstimateExpirationDateUseCase() }
     factory { AnalyzeFoodUseCase(visionService = get(), estimateExpiration = get()) }
 
     // Hybrid recipes: Gemini first, offline templates as a fallback
-    single { GeminiRecipeService(httpClient = get(), configSource = get<GeminiConfigSource>()) }
+    single { GeminiRecipeService(httpClient = get(), config = get<GeminiConfig>()) }
     single<RecipePhotoFinder> { UnsplashPhotoFinder(httpClient = get(), config = get<UnsplashConfig>()) }
     factory { GetHybridRecipeUseCase(repository = get(), recipeService = get(), photoFinder = get()) }
     factory { ConsumeRecipeIngredientsUseCase(repository = get(), calculateImpact = get()) }
@@ -97,26 +94,20 @@ val appModule = module {
     viewModel { RecipeViewModel(getRecipes = get(), repository = get(), consumeIngredients = get()) }
     viewModel { ImpactViewModel(repository = get(), calculateImpact = get()) }
     viewModel { ShoppingViewModel(shoppingList = get(), shareText = get<ShareService>()::shareText) }
-    viewModel {
-        SettingsViewModel(
-            settings = get(),
-            notifier = get(),
-            hasBuiltInGeminiKey = get<GeminiConfig>().apiKey.isNotBlank(),
-        )
-    }
+    viewModel { SettingsViewModel(settings = get(), notifier = get()) }
 }
 
 /**
  * Starts Koin with [platformModule] and the shared [appModule].
  *
- * @param geminiConfig API key and model for Gemini, provided by the platform
- * (for example from a BuildConfig field on Android).
+ * @param geminiConfig API key and model for Gemini. By default the key comes from `local.properties`,
+ * through the generated [Secrets] object, on every platform; an empty key turns the AI features off.
  * @param unsplashConfig access key for recipe photos; an empty key keeps the local illustrations.
  * @param appDeclaration extra platform configuration, e.g. `androidContext(...)` on Android.
  */
 fun initKoin(
-    geminiConfig: GeminiConfig,
-    unsplashConfig: UnsplashConfig = UnsplashConfig(accessKey = ""),
+    geminiConfig: GeminiConfig = GeminiConfig(apiKey = Secrets.GEMINI_API_KEY),
+    unsplashConfig: UnsplashConfig = UnsplashConfig(accessKey = Secrets.UNSPLASH_ACCESS_KEY),
     appDeclaration: KoinAppDeclaration = {},
 ): KoinApplication =
     startKoin {

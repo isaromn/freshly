@@ -7,7 +7,7 @@
 **Scan your groceries, eat them before they expire, and see what you save.**
 
 [![CI](https://github.com/isaromn/freshly/actions/workflows/ci.yml/badge.svg)](https://github.com/isaromn/freshly/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-233%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-225%20passing-brightgreen)
 ![Shared code](https://img.shields.io/badge/shared%20code-95%25-7F52FF)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
@@ -46,7 +46,7 @@ People who live alone waste the most food per person, and young adults waste mor
 - [Features](#features)
 - [Technical challenges](#technical-challenges)
 - [Architecture and tech stack](#architecture-and-tech-stack)
-- [Getting started, tests and limitations](#getting-started)
+- [Getting started, API keys, tests and limitations](#getting-started)
 - [Roadmap](#roadmap)
 
 ## Judge's walkthrough (2 minutes)
@@ -64,8 +64,7 @@ period**, so the AI scanner and AI recipes work out of the box. Steps 1 to 5 nee
    suggests what ran out.
 5. Tap the gear on **Pantry** to open **Settings**: change when alerts arrive and tap **Send a test alert**.
 6. Scan a real receipt or a photo of your fridge with **Take photo** or **Choose from gallery**. If the temporary
-   key has expired, paste your own [free Gemini API key](https://aistudio.google.com/apikey) in
-   **Settings → AI features (Gemini)**; it is stored only on that device.
+   key has expired, run Freshly from source with your own free key: see [Add your API keys](#add-your-api-keys).
 
 ## Kotlin Multiplatform highlights
 
@@ -266,9 +265,8 @@ it became Freshly.
 - Android Studio or IntelliJ IDEA with the Kotlin Multiplatform plugin
 - Android SDK (compileSdk 37)
 - macOS with Xcode, for iOS only
-- Optional: a [Gemini API key](https://aistudio.google.com/apikey) (free) for AI scanning and AI recipes. It can
-  also be entered later in the app, in **Settings → AI features (Gemini)**
-- Optional: an [Unsplash access key](https://unsplash.com/developers) for recipe photos
+- Optional: a [Gemini API key](https://aistudio.google.com/apikey) (free) for AI scanning and AI recipes
+- Optional: an [Unsplash access key](https://unsplash.com/developers) (free) for recipe photos
 
 Without any key the app still works: the scanner has Demo Mode, recipes come from the offline engine and each
 recipe shows the illustration of its category.
@@ -280,23 +278,7 @@ git clone https://github.com/isaromn/freshly.git
 cd freshly
 ```
 
-Add your keys to `local.properties` in the project root (Android Studio creates it with `sdk.dir`):
-
-```properties
-sdk.dir=/path/to/Android/sdk
-GEMINI_API_KEY=your_gemini_key
-UNSPLASH_ACCESS_KEY=your_unsplash_access_key
-```
-
-`local.properties` is git-ignored. Never commit a real key.
-
-| Platform | Source of `GEMINI_API_KEY` and `UNSPLASH_ACCESS_KEY` |
-|---|---|
-| Android | `local.properties` or environment variable → `BuildConfig` |
-| Desktop | Environment variable, system property or `local.properties` |
-| iOS | `iosApp/iosApp/Info.plist` (keep them empty in commits) |
-
-A Gemini key saved in **Settings → AI features (Gemini)** replaces the built-in one, on any platform.
+Then add your keys as explained in [Add your API keys](#add-your-api-keys) (optional).
 
 **Run**
 
@@ -309,6 +291,60 @@ A Gemini key saved in **Settings → AI features (Gemini)** replaces the built-i
 The iOS build links the system SQLite library through `iosApp/Configuration/Config.xcconfig`.
 
 </details>
+
+### Add your API keys
+
+The keys are optional: without them Freshly still builds and works with Demo Mode and the offline recipes.
+**One file, `local.properties`, configures Android, iOS and Desktop**: when the project is built, Gradle turns it
+into a Kotlin object in the shared code (`Secrets`, under `shared/build/`), so the same key reaches every platform
+and never reaches the repository.
+
+**1. Get the keys (both are free)**
+
+- **Gemini** (AI scanner and AI recipes): sign in at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+  and click **Create API key**.
+- **Unsplash** (recipe photos, optional): create an app at [unsplash.com/developers](https://unsplash.com/developers)
+  and copy its **Access Key**.
+
+**2. Create the file `local.properties` in the root folder of the project**, the same folder that has
+`settings.gradle.kts` and `gradlew`:
+
+```
+freshly/
+├── androidApp/
+├── desktopApp/
+├── iosApp/
+├── shared/
+├── gradlew
+├── settings.gradle.kts
+└── local.properties   ← create this file here
+```
+
+If you opened the project in Android Studio, the file already exists with the `sdk.dir` line: just open it.
+Otherwise create it from a terminal in that folder:
+
+```bash
+touch local.properties
+```
+
+**3. Paste this inside, with your own values** (no quotes and no spaces around `=`):
+
+```properties
+# Path to your Android SDK (Android Studio writes this line for you)
+# macOS: /Users/YOUR_USER/Library/Android/sdk · Windows: C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk · Linux: /home/YOUR_USER/Android/Sdk
+sdk.dir=/Users/YOUR_USER/Library/Android/sdk
+
+# AI scanner and AI recipes
+GEMINI_API_KEY=paste_your_gemini_key_here
+
+# Recipe photos (optional)
+UNSPLASH_ACCESS_KEY=paste_your_unsplash_access_key_here
+```
+
+**4. Build and run the app again** on any platform (see [Run](#getting-started)). After changing a key, run it
+again so Gradle regenerates the shared `Secrets` object.
+
+> `local.properties` is listed in `.gitignore`, so it never reaches GitHub. Never put a real key in any other file.
 
 <details>
 <summary><b>About notifications</b></summary>
@@ -328,7 +364,7 @@ Notifications are local to each device and need the user's permission, asked on 
 <details>
 <summary><b>Tests and coverage</b></summary>
 
-233 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
+225 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
 estimates, use cases, repositories (against a real in-memory SQLite database) and ViewModels. CI runs them on
 every push, on the JVM and on the iOS simulator.
 
@@ -342,7 +378,7 @@ Line coverage measured with [Kover](https://github.com/Kotlin/kotlinx-kover) on 
 | Code | Coverage |
 |---|---|
 | Domain (models, use cases, recipe engine) | 98% |
-| Everything except Compose screens | 83% |
+| Everything except Compose screens | 86% |
 | Whole shared module, Compose screens included | 43% |
 
 The Compose screens are checked by hand on Android, iOS and Desktop.
@@ -354,9 +390,9 @@ The Compose screens are checked by hand on Android, iOS and Desktop.
 
 - Expiry dates, nutrition, money, CO₂e and equivalences are **estimates** based on averages.
 - Data is stored only on the device; there are no accounts and nothing is synced between devices.
-- The release builds carry a temporary Gemini key that will be revoked after the contest; after that, each user
-  can enter their own key in Settings. A store release would need a small backend that keeps the key on a
-  server.
+- The release builds carry a temporary Gemini key that will be revoked after the contest; after that, the AI
+  features need your own key in `local.properties` (see [Add your API keys](#add-your-api-keys)). A store release
+  would need a small backend that keeps the key on a server.
 - The macOS app is built for Apple Silicon and is not signed: the first time, allow it in **System Settings →
   Privacy & Security → Open Anyway**.
 

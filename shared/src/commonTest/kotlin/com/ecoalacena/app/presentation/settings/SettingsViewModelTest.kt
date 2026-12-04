@@ -85,42 +85,5 @@ class SettingsViewModelTest {
         assertEquals(listOf(EnglishStrings.testAlertTitle to EnglishStrings.testAlertBody), notifier.shown)
     }
 
-    @Test
-    fun savingAKeyTurnsTheAiFeaturesOnAndClearsTheField() = runTest {
-        val viewModel = viewModel()
-        assertEquals(GeminiKeySource.NONE, viewModel.state.value.geminiKeySource)
-
-        viewModel.onIntent(SettingsIntent.GeminiKeyChanged(" my-key "))
-        viewModel.onIntent(SettingsIntent.SaveGeminiKey)
-
-        assertEquals("my-key", settings.geminiApiKey.value)
-        assertEquals(GeminiKeySource.USER, viewModel.state.value.geminiKeySource)
-        assertEquals("", viewModel.state.value.geminiKeyDraft)
-        assertEquals(SettingsEffect.ShowMessage(EnglishStrings.geminiKeySaved), viewModel.effects.first())
-    }
-
-    @Test
-    fun removingTheKeyFallsBackToTheBuiltInOne() = runTest {
-        settings.geminiApiKey.value = "my-key"
-        val viewModel = viewModel(hasBuiltInGeminiKey = true)
-        assertEquals(GeminiKeySource.USER, viewModel.state.value.geminiKeySource)
-
-        viewModel.onIntent(SettingsIntent.RemoveGeminiKey)
-
-        assertEquals("", settings.geminiApiKey.value)
-        assertEquals(GeminiKeySource.BUILT_IN, viewModel.state.value.geminiKeySource)
-    }
-
-    @Test
-    fun anEmptyKeyIsNotSaved() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.onIntent(SettingsIntent.GeminiKeyChanged("   "))
-        viewModel.onIntent(SettingsIntent.SaveGeminiKey)
-
-        assertEquals(GeminiKeySource.NONE, viewModel.state.value.geminiKeySource)
-    }
-
-    private fun viewModel(hasBuiltInGeminiKey: Boolean = false) =
-        SettingsViewModel(settings, notifier, hasBuiltInGeminiKey, strings = { EnglishStrings })
+    private fun viewModel() = SettingsViewModel(settings, notifier, strings = { EnglishStrings })
 }

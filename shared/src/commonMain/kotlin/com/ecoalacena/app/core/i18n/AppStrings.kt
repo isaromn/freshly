@@ -277,19 +277,6 @@ interface AppStrings {
     val testAlertSent: String
     val notificationsDenied: String
     val notificationsDeviceNote: String
-    val geminiKeyTitle: String
-    val geminiKeyHint: String
-    val geminiKeyLabel: String
-    val geminiKeySave: String
-    val geminiKeyRemove: String
-    val geminiKeyGetFree: String
-    val geminiKeyShow: String
-    val geminiKeyHide: String
-    val geminiKeyStatusUser: String
-    val geminiKeyStatusBuiltIn: String
-    val geminiKeyStatusNone: String
-    val geminiKeySaved: String
-    val geminiKeyRemoved: String
 
     // ---- Desktop menu bar / tray ----
     val trayOpen: String

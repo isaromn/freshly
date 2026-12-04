@@ -9,10 +9,4 @@ interface SettingsRepository {
     fun observeNotificationSettings(): Flow<NotificationSettings>
 
     suspend fun saveNotificationSettings(settings: NotificationSettings)
-
-    /** Emits the Gemini API key the user saved in Settings; empty when there is none. */
-    fun observeGeminiApiKey(): Flow<String>
-
-    /** Saves the user's Gemini API key on this device; an empty key removes it. */
-    suspend fun saveGeminiApiKey(key: String)
 }

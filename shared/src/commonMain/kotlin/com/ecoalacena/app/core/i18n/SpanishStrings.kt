@@ -272,8 +272,7 @@ object SpanishStrings : AppStrings {
     override val demoLoadError = "No se pudo cargar el recibo de prueba."
 
     // ---- Gemini errors ----
-    override val geminiNoKey =
-        "El escaneo con IA necesita una clave de Gemini: agrégala en Ajustes (engranaje de la Alacena) o usa el Modo Demo."
+    override val geminiNoKey = "Falta configurar la clave de Gemini (GEMINI_API_KEY)."
     override val geminiInvalidKey = "La clave de Gemini no es válida o no tiene permisos."
     override val geminiModelUnavailable =
         "El modelo de Gemini configurado ya no está disponible. Cambia el modelo en GeminiConfig."
@@ -388,7 +387,7 @@ object SpanishStrings : AppStrings {
 
     // ---- Settings ----
     override val settingsTitle = "Ajustes"
-    override val settingsSubtitle = "Notificaciones, alertas e IA"
+    override val settingsSubtitle = "Notificaciones y alertas"
     override val openSettings = "Abrir ajustes"
     override val notificationsEnabled = "Notificaciones"
     override val notificationsEnabledHint = "Avisos de alimentos que están por vencer"
@@ -413,20 +412,6 @@ object SpanishStrings : AppStrings {
         "Las alertas se guardan en este dispositivo. En el computador, al cerrar la ventana Freshly sigue en la " +
             "barra de menú para que las alertas lleguen; si sales de la app, se detienen hasta que la abras. " +
             "Los avisos del hogar no se sincronizan entre dispositivos: comparte tu lista desde Compras."
-    override val geminiKeyTitle = "Funciones con IA (Gemini)"
-    override val geminiKeyHint =
-        "El escaneo con IA y las recetas con IA necesitan una clave gratuita de Gemini. Se guarda solo en este dispositivo."
-    override val geminiKeyLabel = "Clave de API de Gemini"
-    override val geminiKeySave = "Guardar clave"
-    override val geminiKeyRemove = "Quitar mi clave"
-    override val geminiKeyGetFree = "Conseguir una clave gratis"
-    override val geminiKeyShow = "Mostrar clave"
-    override val geminiKeyHide = "Ocultar clave"
-    override val geminiKeyStatusUser = "Activas: usando tu clave"
-    override val geminiKeyStatusBuiltIn = "Activas: usando la clave con la que se compiló la app"
-    override val geminiKeyStatusNone = "Apagadas: solo Modo Demo y recetas sin conexión"
-    override val geminiKeySaved = "Clave guardada. El escaneo y las recetas con IA están activos."
-    override val geminiKeyRemoved = "Tu clave se quitó de este dispositivo."
 
     // ---- Desktop menu bar / tray ----
     override val trayOpen = "Abrir Freshly"

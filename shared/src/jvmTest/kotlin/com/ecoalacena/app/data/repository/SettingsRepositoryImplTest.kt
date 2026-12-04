@@ -32,15 +32,4 @@ class SettingsRepositoryImplTest {
 
         assertEquals(chosen, repository.observeNotificationSettings().first())
     }
-
-    @Test
-    fun theGeminiKeyIsSavedAndRemoved() = runTest {
-        assertEquals("", repository.observeGeminiApiKey().first())
-
-        repository.saveGeminiApiKey(" key-123 ")
-        assertEquals("key-123", repository.observeGeminiApiKey().first())
-
-        repository.saveGeminiApiKey("")
-        assertEquals("", repository.observeGeminiApiKey().first())
-    }
 }
