@@ -15,6 +15,7 @@ import com.ecoalacena.app.domain.model.RecipeMode
 import com.ecoalacena.app.domain.model.RecipeSource
 import com.ecoalacena.app.domain.recipe.LocalRecipeEngine
 import com.ecoalacena.app.domain.recipe.RecipePhotoFinder
+import com.ecoalacena.app.domain.recipe.usedIn
 import com.ecoalacena.app.domain.repository.PantryRepository
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.uuid.ExperimentalUuidApi
@@ -111,8 +112,10 @@ class GetHybridRecipeUseCase(
             mode = mode,
             outputLanguage = outputLanguage,
         )
-        // The AI recipe is built from every selected ingredient.
-        val aiRecipe = aiResult.getOrNull()?.toRecipeOrNull()?.copy(pantryItemIds = ingredients.map { it.id })
+        // Gemini may use only some of the items it was given: only those in its ingredient list count.
+        val aiRecipe = aiResult.getOrNull()?.toRecipeOrNull()?.let { recipe ->
+            recipe.copy(pantryItemIds = ingredients.usedIn(recipe.ingredients).map { it.id })
+        }
 
         val aiFailure = when {
             aiRecipe != null -> null
