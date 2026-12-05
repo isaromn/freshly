@@ -12,6 +12,7 @@ import com.ecoalacena.app.data.remote.ai.GeminiVisionService
 import com.ecoalacena.app.data.remote.ai.geminiJson
 import com.ecoalacena.app.domain.model.Category
 import com.ecoalacena.app.domain.model.FoodClassifier
+import com.ecoalacena.app.domain.model.NonFood
 import com.ecoalacena.app.domain.model.PantryItem
 import kotlin.math.round
 import kotlin.uuid.ExperimentalUuidApi
@@ -93,6 +94,8 @@ class AnalyzeFoodUseCase(
             ?.takeIf { it <= now && it >= now - MAX_RECEIPT_AGE_DAYS * MILLIS_PER_DAY }
         val items = items
             .filter { it.confidence >= MIN_CONFIDENCE }
+            // Receipts mix food with other products: the AI flags them, and clear names are caught here too.
+            .filter { it.isFood && !NonFood.isNonFood(it.name) }
             .mapNotNull { result -> result.toPantryItem(now, purchasedAt ?: now) }
             .map { item ->
                 val expiredByDate = purchasedAt != null && (item.expirationDate ?: Long.MAX_VALUE) < now

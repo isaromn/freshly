@@ -120,8 +120,28 @@ class GeminiVisionService(
           meat, bread, drinks… Count repeated items once with the total quantity ("4 apples",
           not four separate apples). Ignore plates, cutlery, furniture, people and non-food items.
         - Receipts (c): one item per food line. Merge repeated lines of the same product by adding
-          their quantities. Ignore non-food lines (cleaning products, bags, cosmetics), taxes,
-          discounts, totals and store information.
+          their quantities. Skip taxes, discounts, totals and store information.
+
+        ONLY FOOD AND DRINKS FOR PEOPLE
+        Supermarket receipts and bags mix food with other products. List ONLY what people eat or
+        drink. Never list these, in any language:
+        - cleaning products: detergent / detergente, bleach / cloro, blanqueador, softener /
+          suavizante, dish soap / lavaloza, lavaplatos, cleaners / limpiador, desinfectante,
+          sponges / esponjas, scouring pads, insecticide / insecticida;
+        - personal care: soap / jabón, shampoo / champú, conditioner / acondicionador, toothpaste /
+          crema dental, toothbrush / cepillo de dientes, deodorant / desodorante, razors /
+          cuchillas, sanitary pads / toallas higiénicas, diapers / pañales, cotton / algodón,
+          cosmetics, medicines and vitamins;
+        - paper and household goods: toilet paper / papel higiénico, paper towels / toallas de
+          cocina, napkins / servilletas, tissues / pañuelos, aluminium foil / papel aluminio,
+          plastic wrap, trash bags / bolsas de basura, shopping bags / bolsas, batteries / pilas,
+          light bulbs, candles / velas, matches / fósforos, lighters, kitchen utensils;
+        - pet food and pet supplies: dog food / concentrado para perro, cat food, cat litter /
+          arena para gato;
+        - tobacco and anything else that is not food.
+        For each item you do list, set "isFood": true only if people eat or drink it, and false
+        otherwise. When a receipt line is unreadable or you cannot tell whether it is food, leave
+        it out.
         - Return at most 50 items. If there is no food at all, return {"items": []}.
         - receiptDate (top level, next to "items"): for receipts, the purchase date printed on it,
           as YYYY-MM-DD. Receipts often print the day first (31/10/26, 31-10-2026); a two-digit year
@@ -211,19 +231,20 @@ class GeminiVisionService(
 
         EXAMPLES (names shown in English)
         - Photo of 4 red apples, firm and shiny:
-          {"name": "Red apples", "category": "FRUIT_VEG", "quantity": 4, "unit": "unit",
+          {"name": "Red apples", "isFood": true, "category": "FRUIT_VEG", "quantity": 4, "unit": "unit",
           "estimatedDaysUntilExpiration": 30, "confidence": 0.95, "isOrganic": false,
           "caloriesPerUnit": 95, "proteinGrams": 0.5, "carbsGrams": 25, "fatGrams": 0.3}
         - Photo of 3 bananas with many brown spots:
-          {"name": "Bananas", "category": "FRUIT_VEG", "quantity": 3, "unit": "unit",
+          {"name": "Bananas", "isFood": true, "category": "FRUIT_VEG", "quantity": 3, "unit": "unit",
           "estimatedDaysUntilExpiration": 2, "confidence": 0.95, "isOrganic": false,
           "caloriesPerUnit": 105, "proteinGrams": 1.3, "carbsGrams": 27, "fatGrams": 0.4}
         - Receipt line "ORG WHL MILK 1GAL":
-          {"name": "Whole milk", "category": "DAIRY", "quantity": 3.8, "unit": "l",
+          {"name": "Whole milk", "isFood": true, "category": "DAIRY", "quantity": 3.8, "unit": "l",
           "estimatedDaysUntilExpiration": 7, "confidence": 0.9, "isOrganic": true,
           "caloriesPerUnit": 61, "proteinGrams": 3.2, "carbsGrams": 4.8, "fatGrams": 3.3}
         - Receipt line "CHKN BRST 2.5 LB": MEAT, quantity 1.13, unit "kg", about 3 days,
           per 100 g: 120 kcal, 22.5 g protein, 0 g carbs, 2.6 g fat.
+        - Receipt line "DETERGENTE LIQ 1L" or "PAPEL HIGIENICO X4": not food, leave it out.
         - Receipt line "INSTANT COFFEE 85G": BEVERAGE, quantity 85, unit "g", the powder as sold,
           per 100 g: 353 kcal, 12.2 g protein, 75.4 g carbs, 0.5 g fat (not the prepared cup).
 
@@ -257,6 +278,7 @@ class GeminiVisionService(
                         put("type", "OBJECT")
                         putJsonObject("properties") {
                             putJsonObject("name") { put("type", "STRING") }
+                            putJsonObject("isFood") { put("type", "BOOLEAN") }
                             putJsonObject("category") {
                                 put("type", "STRING")
                                 putJsonArray("enum") { CATEGORY_CODES.forEach { add(it) } }
@@ -285,6 +307,7 @@ class GeminiVisionService(
                         }
                         putJsonArray("required") {
                             add("name")
+                            add("isFood")
                             add("category")
                             add("quantity")
                             add("unit")
@@ -299,6 +322,7 @@ class GeminiVisionService(
                         }
                         putJsonArray("propertyOrdering") {
                             add("name")
+                            add("isFood")
                             add("category")
                             add("quantity")
                             add("unit")

@@ -109,6 +109,41 @@ class AnalyzeFoodUseCaseTest {
     }
 
     @Test
+    fun nonFoodItemsFromAReceiptNeverReachThePantry() = runTest {
+        val useCase = useCaseReturning(
+            geminiBody(
+                """{"items":[
+                    {"name":"Leche entera","isFood":true,"category":"DAIRY","quantity":1,"unit":"l"},
+                    {"name":"Bolsa de compras","isFood":false,"category":"OTHER","quantity":1,"unit":"unit"},
+                    {"name":"Detergente líquido","isFood":true,"category":"OTHER","quantity":1,"unit":"l"},
+                    {"name":"Papel higiénico","isFood":true,"category":"OTHER","quantity":4,"unit":"unit"},
+                    {"name":"Arroz en bolsa","isFood":true,"category":"PANTRY_STAPLE","quantity":1,"unit":"kg"}
+                ]}""",
+            ),
+        )
+
+        val items = useCase(imageBytes).getOrThrow()
+
+        // Flagged by the AI, or caught by name even when the AI got it wrong.
+        assertEquals(listOf("Leche entera", "Arroz en bolsa"), items.map { it.name })
+    }
+
+    @Test
+    fun theSchemaMakesTheModelSayWhetherEachItemIsFood() = runTest {
+        var requestBody = ""
+        useCaseReturning(geminiBody("""{"items":[]}"""), onRequest = { requestBody = it })(imageBytes)
+
+        val item = geminiJson.parseToJsonElement(requestBody).jsonObject
+            .getValue("generationConfig").jsonObject
+            .getValue("responseSchema").jsonObject
+            .getValue("properties").jsonObject
+            .getValue("items").jsonObject
+            .getValue("items").jsonObject
+        assertTrue("isFood" in item.getValue("properties").jsonObject)
+        assertTrue("isFood" in item.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+    }
+
+    @Test
     fun theCategoryFromTheModelWinsWhenItIsUsable() = runTest {
         val useCase = useCaseReturning(
             geminiBody(

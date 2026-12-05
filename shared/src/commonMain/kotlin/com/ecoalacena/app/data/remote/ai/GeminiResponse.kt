@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GeminiAnalysisResult(
     val name: String,
+    /** `false` for anything people do not eat or drink (cleaning products, toiletries, bags…). */
+    val isFood: Boolean = true,
     /** A category code (`FRUIT_VEG`, `DAIRY`, `MEAT`…); mapped with `Category.fromRaw`. */
     val category: String = "OTHER",
     val quantity: Double = 1.0,
