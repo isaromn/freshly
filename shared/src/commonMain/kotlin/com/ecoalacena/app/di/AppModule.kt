@@ -1,5 +1,6 @@
 package com.ecoalacena.app.di
 
+import com.ecoalacena.app.core.ContestKeys
 import com.ecoalacena.app.core.Secrets
 import com.ecoalacena.app.data.local.DatabaseDriverFactory
 import com.ecoalacena.app.data.notification.AlertingPantryRepository
@@ -101,13 +102,15 @@ val appModule = module {
  * Starts Koin with [platformModule] and the shared [appModule].
  *
  * @param geminiConfig API key and model for Gemini. By default the key comes from `local.properties`,
- * through the generated [Secrets] object, on every platform; an empty key turns the AI features off.
+ * through the generated [Secrets] object, on every platform, or else from the temporary [ContestKeys].
  * @param unsplashConfig access key for recipe photos; an empty key keeps the local illustrations.
  * @param appDeclaration extra platform configuration, e.g. `androidContext(...)` on Android.
  */
 fun initKoin(
-    geminiConfig: GeminiConfig = GeminiConfig(apiKey = Secrets.GEMINI_API_KEY),
-    unsplashConfig: UnsplashConfig = UnsplashConfig(accessKey = Secrets.UNSPLASH_ACCESS_KEY),
+    geminiConfig: GeminiConfig = GeminiConfig(apiKey = Secrets.GEMINI_API_KEY.ifBlank { ContestKeys.geminiApiKey }),
+    unsplashConfig: UnsplashConfig = UnsplashConfig(
+        accessKey = Secrets.UNSPLASH_ACCESS_KEY.ifBlank { ContestKeys.unsplashAccessKey },
+    ),
     appDeclaration: KoinAppDeclaration = {},
 ): KoinApplication =
     startKoin {

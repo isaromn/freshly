@@ -7,7 +7,7 @@
 **Scan your groceries, eat them before they expire, and see what you save.**
 
 [![CI](https://github.com/isaromn/freshly/actions/workflows/ci.yml/badge.svg)](https://github.com/isaromn/freshly/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-225%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-227%20passing-brightgreen)
 ![Shared code](https://img.shields.io/badge/shared%20code-95%25-7F52FF)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
@@ -52,8 +52,9 @@ People who live alone waste the most food per person, and young adults waste mor
 ## Judge's walkthrough (2 minutes)
 
 Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/releases/latest), or
-[run it from source](#getting-started). The release builds include a **temporary Gemini key for the judging
-period**, so the AI scanner and AI recipes work out of the box. Steps 1 to 5 need no key at all.
+[run it from source](#getting-started). **No setup is needed**: the release builds and the source code include
+**temporary Gemini and Unsplash keys for the judging period**, so the AI scanner, AI recipes and recipe photos work
+out of the box on Android, iOS and Desktop. Steps 1 to 5 need no key at all.
 
 1. Open **Scanner** and tap **Load sample receipt (Demo Mode)**. Edit anything you like and tap
    **Add 5 items to my pantry**. Food that expires soon triggers an alert a few seconds later.
@@ -64,7 +65,7 @@ period**, so the AI scanner and AI recipes work out of the box. Steps 1 to 5 nee
    suggests what ran out.
 5. Tap the gear on **Pantry** to open **Settings**: change when alerts arrive and tap **Send a test alert**.
 6. Scan a real receipt or a photo of your fridge with **Take photo** or **Choose from gallery**. If the temporary
-   key has expired, run Freshly from source with your own free key: see [Add your API keys](#add-your-api-keys).
+   keys have expired, use your own free keys: see [Add your API keys](#add-your-api-keys).
 
 ## Kotlin Multiplatform highlights
 
@@ -278,7 +279,8 @@ git clone https://github.com/isaromn/freshly.git
 cd freshly
 ```
 
-Then add your keys as explained in [Add your API keys](#add-your-api-keys) (optional).
+That's all: the project includes temporary API keys for the judging period, so it runs with its AI features right
+after cloning. To use your own keys, see [Add your API keys](#add-your-api-keys).
 
 **Run**
 
@@ -294,7 +296,10 @@ The iOS build links the system SQLite library through `iosApp/Configuration/Conf
 
 ### Add your API keys
 
-The keys are optional: without them Freshly still builds and works with Demo Mode and the offline recipes.
+**For the contest judging period the project already includes temporary Gemini and Unsplash keys**
+(`shared/src/commonMain/kotlin/com/ecoalacena/app/core/ContestKeys.kt`, stored encoded), so nothing needs to be
+configured. They will be revoked after the contest; these steps are for using your own keys, which always take
+precedence. Without any key Freshly still builds and works with Demo Mode and the offline recipes.
 **One file, `local.properties`, configures Android, iOS and Desktop**: when the project is built, Gradle turns it
 into a Kotlin object in the shared code (`Secrets`, under `shared/build/`), so the same key reaches every platform
 and never reaches the repository.
@@ -364,7 +369,7 @@ Notifications are local to each device and need the user's permission, asked on 
 <details>
 <summary><b>Tests and coverage</b></summary>
 
-225 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
+227 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
 estimates, use cases, repositories (against a real in-memory SQLite database) and ViewModels. CI runs them on
 every push, on the JVM and on the iOS simulator.
 
@@ -390,8 +395,8 @@ The Compose screens are checked by hand on Android, iOS and Desktop.
 
 - Expiry dates, nutrition, money, CO₂e and equivalences are **estimates** based on averages.
 - Data is stored only on the device; there are no accounts and nothing is synced between devices.
-- The release builds carry a temporary Gemini key that will be revoked after the contest; after that, the AI
-  features need your own key in `local.properties` (see [Add your API keys](#add-your-api-keys)). A store release
+- The release builds and the source code carry temporary API keys that will be revoked after the contest; after
+  that, the AI features need your own key in `local.properties` (see [Add your API keys](#add-your-api-keys)). A store release
   would need a small backend that keeps the key on a server.
 - The macOS app is built for Apple Silicon and is not signed: the first time, allow it in **System Settings →
   Privacy & Security → Open Anyway**.
