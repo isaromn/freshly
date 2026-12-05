@@ -1,5 +1,6 @@
 package com.ecoalacena.app.presentation.pantry
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ecoalacena.app.core.i18n.AppStrings
 import com.ecoalacena.app.domain.model.Category
@@ -491,7 +493,7 @@ private fun ItemActions(
                 modifier = Modifier.size(ButtonDefaults.IconSize),
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(text = strings.actionConsumed, maxLines = 1)
+            ActionLabel(strings.actionConsumed)
         }
 
         OutlinedButton(
@@ -509,9 +511,21 @@ private fun ItemActions(
                 modifier = Modifier.size(ButtonDefaults.IconSize),
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(text = strings.actionDiscarded, maxLines = 1)
+            ActionLabel(strings.actionDiscarded)
         }
     }
+}
+
+/** Shrinks to fit instead of being cut off on narrow phones or with large system fonts. */
+@Composable
+private fun ActionLabel(text: String) {
+    val maxSize = MaterialTheme.typography.labelLarge.fontSize
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = maxSize),
+    )
 }
 
 @Composable
