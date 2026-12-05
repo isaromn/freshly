@@ -265,12 +265,14 @@ it became Freshly.
 - **Android Studio** (or IntelliJ IDEA) with the **Kotlin Multiplatform** plugin. It brings a JDK and installs
   the **Android SDK (API 37)** the first time the project is opened.
 - **Java**: any JDK 17 or newer to start Gradle from a terminal (the one inside Android Studio works). Gradle then
-  downloads the JDK 21 it builds with by itself.
+  downloads the JDK 21 it builds with by itself. For iOS, install a JDK on the Mac itself (for example
+  [Temurin 21](https://adoptium.net)): Xcode runs Gradle in a build step and does not see Android Studio's JDK.
 - **iOS, only on a Mac**: a current Xcode (the project is built with Xcode 27) and an iOS 18.2+ simulator.
   The simulator needs no account; to run on a real iPhone, write your Apple team ID after `TEAM_ID=` in
   `iosApp/Configuration/Config.xcconfig` (a free Apple ID works).
 - **Internet** for the first build (Gradle downloads the dependencies) and for the AI features.
-- **No environment variables and no keys to set up**: see *Setup* below.
+- **Nothing else to install**: no CocoaPods, no npm, no environment variables and no keys. Gradle downloads every
+  library on the first build, which takes a few minutes.
 
 Freshly runs on Android 7.0 (API 24) or newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops.
 
