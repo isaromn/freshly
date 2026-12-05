@@ -262,15 +262,24 @@ it became Freshly.
 
 **Requirements**
 
-- JDK 21 (Gradle downloads it through toolchains if it is missing)
-- Android Studio or IntelliJ IDEA with the Kotlin Multiplatform plugin
-- Android SDK (compileSdk 37)
-- macOS with Xcode, for iOS only
-- Optional: a [Gemini API key](https://aistudio.google.com/apikey) (free) for AI scanning and AI recipes
-- Optional: an [Unsplash access key](https://unsplash.com/developers) (free) for recipe photos
+- **Android Studio** (or IntelliJ IDEA) with the **Kotlin Multiplatform** plugin. It brings a JDK and installs
+  the **Android SDK (API 37)** the first time the project is opened.
+- **Java**: any JDK 17 or newer to start Gradle from a terminal (the one inside Android Studio works). Gradle then
+  downloads the JDK 21 it builds with by itself.
+- **iOS, only on a Mac**: a current Xcode (the project is built with Xcode 27) and an iOS 18.2+ simulator.
+  The simulator needs no account; to run on a real iPhone, write your Apple team ID after `TEAM_ID=` in
+  `iosApp/Configuration/Config.xcconfig` (a free Apple ID works).
+- **Internet** for the first build (Gradle downloads the dependencies) and for the AI features.
+- **No environment variables and no keys to set up**: see *Setup* below.
 
-Without any key the app still works: the scanner has Demo Mode, recipes come from the offline engine and each
-recipe shows the illustration of its category.
+Freshly runs on Android 7.0 (API 24) or newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops.
+
+If you build Android from a terminal without ever opening the project in Android Studio, tell Gradle where the
+Android SDK is: either set `ANDROID_HOME`, or add `sdk.dir=/path/to/Android/sdk` to `local.properties`
+(Android Studio writes that line for you).
+
+Even with no API key at all the app works: the scanner has Demo Mode, recipes come from the offline engine and
+each recipe shows the illustration of its category.
 
 **Setup**
 
