@@ -188,6 +188,7 @@ interface AppStrings {
     val geminiInvalidKey: String
     val geminiModelUnavailable: String
     val geminiRateLimit: String
+    val geminiBusy: String
     val geminiImageTooLarge: String
     val geminiNoConnection: String
 

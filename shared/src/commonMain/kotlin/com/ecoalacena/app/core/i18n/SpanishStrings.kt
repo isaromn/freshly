@@ -277,6 +277,7 @@ object SpanishStrings : AppStrings {
     override val geminiModelUnavailable =
         "El modelo de Gemini configurado ya no está disponible. Cambia el modelo en GeminiConfig."
     override val geminiRateLimit = "Se alcanzó el límite de uso de Gemini. Inténtalo de nuevo en unos minutos."
+    override val geminiBusy = "Gemini está muy ocupado en este momento. Inténtalo de nuevo en unos segundos."
     override val geminiImageTooLarge = "La imagen es demasiado grande. Prueba con una foto más pequeña."
     override val geminiNoConnection = "No hay conexión a internet. Revisa tu red e inténtalo de nuevo."
 

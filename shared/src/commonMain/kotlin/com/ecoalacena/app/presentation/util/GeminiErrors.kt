@@ -17,6 +17,7 @@ fun Throwable?.toGeminiUserMessage(strings: AppStrings, fallback: String): Strin
             isInvalidKey -> strings.geminiInvalidKey
             statusCode == 404 -> strings.geminiModelUnavailable
             statusCode == 429 -> strings.geminiRateLimit
+            statusCode in 500..599 -> strings.geminiBusy
             else -> fallback
         }
         else -> fallback
