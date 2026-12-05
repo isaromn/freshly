@@ -9,8 +9,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.schedule
 
 /**
- * Desktop notifications are messages of Freshly's tray icon (Notification Center on macOS, toasts
- * on Windows). A desktop app cannot wake itself up, so alerts are timers of the running app: closing
+ * Desktop notifications go to Notification Center on macOS and are messages of Freshly's tray
+ * icon elsewhere (see [DesktopTray.showMessage]). A desktop app cannot wake itself up, so alerts are timers of the running app: closing
  * the window keeps Freshly in the menu bar or tray (see [DesktopTray]) and the alerts keep coming
  * until the user quits. `PantryAlerts.keepInSync` plans them again every time the app starts.
  */

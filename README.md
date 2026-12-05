@@ -358,8 +358,8 @@ Notifications are local to each device and need the user's permission, asked on 
 - **Android**: each alert is a WorkManager job, so it arrives with the app closed and is scheduled again after
   the phone restarts.
 - **iOS**: alerts are calendar notifications kept by the system.
-- **Desktop**: alerts are messages of Freshly's menu bar (macOS) or tray (Windows/Linux) icon. Closing the
-  window keeps Freshly running there, so alerts keep arriving; choose **Quit Freshly** in that icon's menu to
+- **Desktop**: alerts go to Notification Center on macOS and appear as tray messages on Windows/Linux. Closing the
+  window keeps Freshly running in the menu bar or tray, so alerts keep arriving; choose **Quit Freshly** in that icon's menu to
   stop it. Once it has quit, alerts are planned again the next time it starts.
 
 </details>

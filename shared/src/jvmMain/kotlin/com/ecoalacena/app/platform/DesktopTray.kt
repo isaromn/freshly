@@ -9,6 +9,7 @@ import java.awt.RenderingHints
 import java.awt.SystemTray
 import java.awt.TrayIcon
 import java.awt.image.BufferedImage
+import kotlin.concurrent.thread
 
 /**
  * Freshly's icon in the macOS menu bar or the Windows/Linux system tray. While it is there the app
@@ -49,13 +50,47 @@ object DesktopTray {
         return true
     }
 
-    /** Shows a notification from the tray icon, adding the icon first if needed. */
-    @Synchronized
+    /**
+     * Shows a notification: through Notification Center on macOS, where tray messages no longer
+     * appear, and as a message of the tray icon elsewhere (adding the icon first if needed).
+     */
     fun showMessage(title: String, message: String) {
+        if (isMac) {
+            // Off the caller's thread, so a click on "Send a test alert" never waits for macOS.
+            thread(isDaemon = true, name = "freshly-notification") {
+                if (!showMacNotification(title, message)) showTrayMessage(title, message)
+            }
+        } else {
+            showTrayMessage(title, message)
+        }
+    }
+
+    @Synchronized
+    private fun showTrayMessage(title: String, message: String) {
         if (!isSupported) return
         val icon = trayIcon ?: addIcon(fallbackImage()) ?: return
         icon.displayMessage(title, message, TrayIcon.MessageType.INFO)
     }
+
+    private val isMac: Boolean = System.getProperty("os.name").orEmpty().lowercase().startsWith("mac")
+
+    /**
+     * Asks macOS to show the notification with `osascript`. The texts go as arguments, never inside
+     * the script, so quotes or other characters in a food name cannot change it.
+     */
+    private fun showMacNotification(title: String, message: String): Boolean =
+        try {
+            ProcessBuilder(
+                "osascript",
+                "-e", "on run argv",
+                "-e", "display notification (item 2 of argv) with title (item 1 of argv) sound name \"default\"",
+                "-e", "end run",
+                title,
+                message,
+            ).redirectErrorStream(true).start().waitFor() == 0
+        } catch (error: Exception) {
+            false
+        }
 
     /** Takes the icon out of the tray, so the app can exit cleanly. */
     @Synchronized
