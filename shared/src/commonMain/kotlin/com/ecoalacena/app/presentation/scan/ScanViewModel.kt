@@ -9,6 +9,8 @@ import com.ecoalacena.app.core.i18n.AppStrings
 import com.ecoalacena.app.core.i18n.currentStrings
 import com.ecoalacena.app.domain.model.FoodClassifier
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
+import com.ecoalacena.app.domain.model.renamed
 import com.ecoalacena.app.domain.repository.PantryRepository
 import com.ecoalacena.app.domain.usecase.AnalyzeFoodUseCase
 import com.ecoalacena.app.domain.usecase.EstimateExpirationDateUseCase
@@ -147,8 +149,7 @@ class ScanViewModel(
         updateDraft(id) { draft ->
             // The old date belonged to the food the AI saw, so it is estimated again for the new one.
             val category = FoodClassifier.categoryOf(cleanName) ?: draft.category
-            draft.copy(
-                name = cleanName,
+            draft.renamed(cleanName).copy(
                 category = category,
                 expirationDate = estimateExpiration(cleanName, category, now),
             )
@@ -184,7 +185,7 @@ class ScanViewModel(
             try {
                 repository.discard(draft, nowMillis())
                 _state.update { state -> state.copy(drafts = state.drafts.filterNot { it.id == id }) }
-                sendEffect(ScanEffect.ShowMessage(strings().compostedMessage(draft.name)))
+                sendEffect(ScanEffect.ShowMessage(strings().let { it.compostedMessage(draft.displayName(it.language)) }))
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {

@@ -24,6 +24,9 @@ data class ShoppingItem(
     val unit: String?,
     val category: Category,
     val reason: ShoppingReason,
+    /** The scanner's names of the product, when it came from a scanned item. See [displayName]. */
+    val nameEs: String? = null,
+    val nameEn: String? = null,
 ) {
     val isSuggestion: Boolean
         get() = reason != ShoppingReason.MANUAL

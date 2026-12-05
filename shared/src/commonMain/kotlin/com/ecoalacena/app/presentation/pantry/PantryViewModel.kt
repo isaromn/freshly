@@ -9,6 +9,7 @@ import com.ecoalacena.app.core.i18n.currentStrings
 import com.ecoalacena.app.core.wholeDaysBetween
 import com.ecoalacena.app.domain.model.Category
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.domain.model.typicalCaloriesPerBasis
 import com.ecoalacena.app.domain.model.withCalories
 import com.ecoalacena.app.domain.repository.PantryRepository
@@ -170,17 +171,21 @@ class PantryViewModel(
         // is still the same food measured the same way; otherwise (and for food added by hand) the
         // item gets the typical nutrition of its category, so every item shows its calories.
         val previous = input.id?.let { id -> findItem(id)?.item }
-        val typicalCalories = edited.typicalCaloriesPerBasis()
+        // The form shows the name in the device language: unchanged, it keeps the scanner's names.
+        val named = previous?.takeIf { name == it.displayName(strings().language) }
+            ?.let { edited.copy(name = it.name, nameEs = it.nameEs, nameEn = it.nameEn) }
+            ?: edited
+        val typicalCalories = named.typicalCaloriesPerBasis()
         val item = when {
-            previous != null && previous.caloriesPerUnit != null && previous.keepsNutritionFor(edited) ->
-                edited.copy(
+            previous != null && previous.caloriesPerUnit != null && previous.keepsNutritionFor(named) ->
+                named.copy(
                     caloriesPerUnit = previous.caloriesPerUnit,
                     proteinGrams = previous.proteinGrams,
                     carbsGrams = previous.carbsGrams,
                     fatGrams = previous.fatGrams,
                 )
-            typicalCalories != null -> edited.withCalories(typicalCalories)
-            else -> edited
+            typicalCalories != null -> named.withCalories(typicalCalories)
+            else -> named
         }
 
         launchSafely(error = { saveError }) {
@@ -189,9 +194,9 @@ class PantryViewModel(
 
             val savedTexts = strings()
             val message = if (enteredDate == null) {
-                savedTexts.savedWithEstimateMessage(item.name, formatDate(expirationDate, savedTexts.language))
+                savedTexts.savedWithEstimateMessage(item.displayName(savedTexts.language), formatDate(expirationDate, savedTexts.language))
             } else {
-                savedTexts.savedMessage(item.name)
+                savedTexts.savedMessage(item.displayName(savedTexts.language))
             }
             sendEffect(PantryEffect.ShowMessage(message))
         }
@@ -211,9 +216,9 @@ class PantryViewModel(
             val texts = strings()
             val weightKg = ui.item.estimatedWeightKg()
             val message = when {
-                ui.freshness == FreshnessStatus.EXPIRED -> texts.consumedExpiredMessage(ui.item.name)
-                weightKg != null -> texts.consumedSavedMessage(ui.item.name, formatDecimal(weightKg, 2))
-                else -> texts.consumedMessage(ui.item.name)
+                ui.freshness == FreshnessStatus.EXPIRED -> texts.consumedExpiredMessage(ui.item.displayName(texts.language))
+                weightKg != null -> texts.consumedSavedMessage(ui.item.displayName(texts.language), formatDecimal(weightKg, 2))
+                else -> texts.consumedMessage(ui.item.displayName(texts.language))
             }
             sendEffect(PantryEffect.ShowMessage(message))
         }
@@ -229,7 +234,8 @@ class PantryViewModel(
 
         launchSafely(error = { discardError }) {
             repository.discard(ui.item, nowMillis())
-            sendEffect(PantryEffect.ShowMessage(strings().discardedMessage(ui.item.name)))
+            val texts = strings()
+            sendEffect(PantryEffect.ShowMessage(texts.discardedMessage(ui.item.displayName(texts.language))))
         }
     }
 

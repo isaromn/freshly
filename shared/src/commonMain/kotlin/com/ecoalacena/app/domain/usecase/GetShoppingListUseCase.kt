@@ -90,11 +90,13 @@ class GetShoppingListUseCase(
                 // Thrown-away food went off: it is shown as expired.
                 reason = if (event.kind == PantryEventKind.CONSUMED) ShoppingReason.CONSUMED else ShoppingReason.EXPIRED,
                 at = event.happenedAt,
+                nameEs = event.nameEs,
+                nameEn = event.nameEn,
             )
         }
         val expiredInPantry = pantry.mapNotNull { item ->
             val expiredAt = item.expirationDate?.takeIf { it in windowStart until now } ?: return@mapNotNull null
-            UsedUp(item.name, item.category, item.quantity, item.unit, ShoppingReason.EXPIRED, expiredAt)
+            UsedUp(item.name, item.category, item.quantity, item.unit, ShoppingReason.EXPIRED, expiredAt, item.nameEs, item.nameEn)
         }
 
         val stillFresh = pantry
@@ -118,6 +120,8 @@ class GetShoppingListUseCase(
                     unit = latest.unit,
                     category = latest.category,
                     reason = latest.reason,
+                    nameEs = latest.nameEs,
+                    nameEn = latest.nameEn,
                 )
             }
             .sortedByDescending { (at, _) -> at }
@@ -138,6 +142,8 @@ class GetShoppingListUseCase(
         val unit: String,
         val reason: ShoppingReason,
         val at: Long,
+        val nameEs: String? = null,
+        val nameEn: String? = null,
     )
 
     companion object {

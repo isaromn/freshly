@@ -13,17 +13,23 @@ import com.ecoalacena.app.core.i18n.AppLanguage
 internal object DemoReceipt {
 
     fun json(language: AppLanguage): String {
+        val spanish = listOf("Leche entera", "Manzanas", "Pechuga de pollo", "Pan tajado", "Queso campesino")
+        val english = listOf("Whole milk", "Apples", "Chicken breast", "Sliced bread", "Farmer cheese")
         val names = when (language) {
-            AppLanguage.ES -> listOf("Leche entera", "Manzanas", "Pechuga de pollo", "Pan tajado", "Queso campesino")
-            AppLanguage.EN -> listOf("Whole milk", "Apples", "Chicken breast", "Sliced bread", "Farmer cheese")
+            AppLanguage.ES -> spanish
+            AppLanguage.EN -> english
         }
         val (milk, apples, chicken, bread, cheese) = names
+        val (milkEs, applesEs, chickenEs, breadEs, cheeseEs) = spanish
+        val (milkEn, applesEn, chickenEn, breadEn, cheeseEn) = english
 
         return """
             {
               "items": [
                 {
                   "name": "$milk",
+                  "nameEs": "$milkEs",
+                  "nameEn": "$milkEn",
                   "category": "DAIRY",
                   "quantity": 2,
                   "unit": "l",
@@ -37,6 +43,8 @@ internal object DemoReceipt {
                 },
                 {
                   "name": "$apples",
+                  "nameEs": "$applesEs",
+                  "nameEn": "$applesEn",
                   "category": "FRUIT_VEG",
                   "quantity": 1.5,
                   "unit": "kg",
@@ -50,6 +58,8 @@ internal object DemoReceipt {
                 },
                 {
                   "name": "$chicken",
+                  "nameEs": "$chickenEs",
+                  "nameEn": "$chickenEn",
                   "category": "MEAT",
                   "quantity": 1.2,
                   "unit": "kg",
@@ -63,6 +73,8 @@ internal object DemoReceipt {
                 },
                 {
                   "name": "$bread",
+                  "nameEs": "$breadEs",
+                  "nameEn": "$breadEn",
                   "category": "BAKERY",
                   "quantity": 500,
                   "unit": "g",
@@ -76,6 +88,8 @@ internal object DemoReceipt {
                 },
                 {
                   "name": "$cheese",
+                  "nameEs": "$cheeseEs",
+                  "nameEn": "$cheeseEn",
                   "category": "DAIRY",
                   "quantity": 500,
                   "unit": "g",

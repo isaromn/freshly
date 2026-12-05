@@ -11,6 +11,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GeminiAnalysisResult(
     val name: String,
+    /** The same name in Spanish, so the item can follow the language of the device. */
+    val nameEs: String? = null,
+    /** The same name in English, so the item can follow the language of the device. */
+    val nameEn: String? = null,
     /** `false` for anything people do not eat or drink (cleaning products, toiletries, bags…). */
     val isFood: Boolean = true,
     /** A category code (`FRUIT_VEG`, `DAIRY`, `MEAT`…); mapped with `Category.fromRaw`. */

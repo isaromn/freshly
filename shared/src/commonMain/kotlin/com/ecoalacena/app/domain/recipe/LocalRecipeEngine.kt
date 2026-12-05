@@ -3,12 +3,13 @@ package com.ecoalacena.app.domain.recipe
 import com.ecoalacena.app.core.i18n.AppLanguage
 import com.ecoalacena.app.core.i18n.currentLanguage
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.allNames
 import com.ecoalacena.app.domain.model.Recipe
 import com.ecoalacena.app.domain.model.RecipeCategory
 import com.ecoalacena.app.domain.model.RecipeDifficulty
 import com.ecoalacena.app.domain.model.RecipeSource
 import com.ecoalacena.app.domain.model.amountText
-import com.ecoalacena.app.domain.model.localizedFoodName
+import com.ecoalacena.app.domain.model.displayName
 
 /**
  * Offline recipe engine: matches pantry items against a small catalogue of templates,
@@ -36,7 +37,7 @@ class LocalRecipeEngine(
     ): List<Recipe> {
         if (ingredients.isEmpty() || limit <= 0) return emptyList()
 
-        val tokenized = ingredients.map { item -> item to item.name.tokens() }
+        val tokenized = ingredients.map { item -> item to item.allNames().flatMap { it.tokens() }.toSet() }
 
         val matches = TEMPLATES
             .mapNotNull { template -> template.matchAgainst(tokenized) }
@@ -783,7 +784,7 @@ class LocalRecipeEngine(
 
 /** The ingredient as shown in the recipe: well-known foods are named in [language] ("huevos" -> "eggs"). */
 private fun PantryItem.asIngredientLine(language: AppLanguage): String =
-    "${name.localizedFoodName(language)} (${amountText(language)})"
+    "${displayName(language)} (${amountText(language)})"
 
 /** Lowercase words of [this] without accents, e.g. "Pimentón rojo" -> {pimenton, rojo}. */
 private fun String.tokens(): Set<String> =

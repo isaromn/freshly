@@ -83,6 +83,21 @@ class PantryRepositoryImplTest {
     }
 
     @Test
+    fun theScannerNamesInBothLanguagesAreKeptAndReachTheHistory() = runTest {
+        val papaya = rice.copy(id = "papaya", name = "Papaya", nameEs = "Papaya", nameEn = "Papaya", category = Category.FRUITS_VEGETABLES)
+        val guava = rice.copy(id = "guava", name = "Bocadillo", nameEs = "Bocadillo", nameEn = "Guava paste")
+        repository.upsert(papaya)
+        repository.upsert(guava)
+
+        assertEquals(guava, repository.observeById("guava").first())
+        repository.discard(guava, NOW)
+
+        val event = repository.observeEventsSince(NOW - MILLIS_PER_DAY).first().single()
+        assertEquals("Bocadillo", event.nameEs)
+        assertEquals("Guava paste", event.nameEn)
+    }
+
+    @Test
     fun aDatabaseFromVersionOneGetsTheShoppingTablesNutritionAndSettings() = runTest {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         // The tables of version 1, as they were before the shopping list existed.
@@ -110,13 +125,14 @@ class PantryRepositoryImplTest {
         assertEquals(listOf("Café"), shopping.observeManualItems().first().map { it.name })
 
         val pantry = PantryRepositoryImpl(database, Dispatchers.Unconfined)
-        pantry.upsert(rice.copy(caloriesPerUnit = 130))
+        pantry.upsert(rice.copy(caloriesPerUnit = 130, nameEs = "Arroz", nameEn = "Rice"))
         assertEquals(130, pantry.observeById("rice").first()?.caloriesPerUnit)
+        assertEquals("Rice", pantry.observeById("rice").first()?.nameEn)
 
         val settings = SettingsRepositoryImpl(database, Dispatchers.Unconfined)
         settings.saveNotificationSettings(NotificationSettings(alertHour = 20))
         assertEquals(20, settings.observeNotificationSettings().first().alertHour)
-        assertEquals(5L, PantryDatabase.Schema.version)
+        assertEquals(6L, PantryDatabase.Schema.version)
     }
 
     @Test

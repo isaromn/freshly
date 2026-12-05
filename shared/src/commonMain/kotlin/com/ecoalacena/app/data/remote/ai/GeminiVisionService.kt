@@ -153,6 +153,13 @@ class GeminiVisionService(
         - Write every "name" in ${outputLanguage.aiName}, translating it when needed ("Milk" is
           "Leche" in Spanish, "Leche entera" is "Whole milk" in English).
         - ${regionalFoodsRule(outputLanguage)}
+        - Also give the same name in both languages: "nameEn" in English and "nameEs" in Spanish
+          ({"name": "Whole milk", "nameEn": "Whole milk", "nameEs": "Leche entera"}). "name" is
+          always the one in ${outputLanguage.aiName}. In "nameEs" keep the regional Spanish name as
+          printed ("Bocadillo", "Arepas"); in "nameEn" translate it when English has a common word
+          for it ("Guava paste"), or keep it when it does not ("Arepas").
+          Write both like "name": normal capitalization, Spanish accents ("Papaya orgánica",
+          "Maracuyá"), no receipt codes such as AA, never in capitals as printed.
         - "category" and "unit" always use the exact English codes listed below.
 
         FIELD RULES
@@ -300,6 +307,8 @@ class GeminiVisionService(
                         put("type", "OBJECT")
                         putJsonObject("properties") {
                             putJsonObject("name") { put("type", "STRING") }
+                            putJsonObject("nameEn") { put("type", "STRING") }
+                            putJsonObject("nameEs") { put("type", "STRING") }
                             putJsonObject("isFood") { put("type", "BOOLEAN") }
                             putJsonObject("category") {
                                 put("type", "STRING")
@@ -329,6 +338,8 @@ class GeminiVisionService(
                         }
                         putJsonArray("required") {
                             add("name")
+                            add("nameEn")
+                            add("nameEs")
                             add("isFood")
                             add("category")
                             add("quantity")
@@ -344,6 +355,8 @@ class GeminiVisionService(
                         }
                         putJsonArray("propertyOrdering") {
                             add("name")
+                            add("nameEn")
+                            add("nameEs")
                             add("isFood")
                             add("category")
                             add("quantity")

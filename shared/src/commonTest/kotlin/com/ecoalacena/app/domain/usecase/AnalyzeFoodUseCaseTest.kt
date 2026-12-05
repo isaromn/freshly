@@ -21,6 +21,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonArray
@@ -167,6 +168,42 @@ class AnalyzeFoodUseCaseTest {
             listOf("Leche entera", "Manzanas", "Pechuga de pollo", "Pan tajado", "Queso campesino"),
             spanish.demoReceipt().getOrThrow().map { it.name },
         )
+    }
+
+    @Test
+    fun theDemoReceiptKeepsBothNames() {
+        val item = useCaseReturning(geminiBody("""{"items":[]}"""), language = AppLanguage.EN).demoReceipt().getOrThrow().first()
+
+        assertEquals("Leche entera", item.nameEs)
+        assertEquals("Whole milk", item.nameEn)
+    }
+
+    @Test
+    fun theNameFollowsTheDeviceLanguageEvenWhenTheModelAnswersInTheOther() = runTest {
+        // Gemini was asked for English but wrote "name" in Spanish; its English translation wins.
+        val body = geminiBody(
+            """{"items":[{"name":"MIEL DE ABEJAS","nameEs":"Miel de abejas","nameEn":"Honey","category":"PANTRY_STAPLE","quantity":1,"unit":"unit"}]}""",
+        )
+
+        val english = useCaseReturning(body, language = AppLanguage.EN)(imageBytes).getOrThrow().single()
+        val spanish = useCaseReturning(body, language = AppLanguage.ES)(imageBytes).getOrThrow().single()
+
+        assertEquals("Honey", english.name)
+        assertEquals("Miel de abejas", spanish.name)
+        assertEquals("Miel de abejas", english.nameEs)
+        assertEquals("Honey", english.nameEn)
+    }
+
+    @Test
+    fun withoutTranslationsTheNameIsKeptAsTheModelWroteIt() = runTest {
+        val item = useCaseReturning(
+            geminiBody("""{"items":[{"name":"Papaya","category":"FRUIT_VEG","quantity":1,"unit":"unit"}]}"""),
+            language = AppLanguage.EN,
+        )(imageBytes).getOrThrow().single()
+
+        assertEquals("Papaya", item.name)
+        assertNull(item.nameEs)
+        assertNull(item.nameEn)
     }
 
     @Test
@@ -400,7 +437,7 @@ class AnalyzeFoodUseCaseTest {
         )
         val required = item.getValue("required").jsonArray.map { it.jsonPrimitive.content }
         assertTrue(
-            listOf("confidence", "caloriesPerUnit", "proteinGrams", "carbsGrams", "fatGrams", "isSpoiled")
+            listOf("nameEs", "nameEn", "confidence", "caloriesPerUnit", "proteinGrams", "carbsGrams", "fatGrams", "isSpoiled")
                 .all { it in required },
         )
         val root = schema.getValue("responseSchema").jsonObject

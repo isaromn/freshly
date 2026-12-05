@@ -2,6 +2,7 @@ package com.ecoalacena.app.domain.recipe
 
 import com.ecoalacena.app.core.i18n.AppLanguage
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.allNames
 import com.ecoalacena.app.domain.model.foodTokens
 import com.ecoalacena.app.domain.model.localizedFoodName
 
@@ -17,7 +18,7 @@ import com.ecoalacena.app.domain.model.localizedFoodName
 internal fun List<PantryItem>.usedIn(ingredientLines: List<String>): List<PantryItem> {
     val recipeWords = ingredientLines.flatMap { it.foodTokens() }.toSet()
     if (recipeWords.isEmpty()) return emptyList()
-    return filter { item -> item.name.significantWords().any { word -> recipeWords.any { it.isFormOf(word) } } }
+    return filter { item -> item.allNames().flatMap { it.significantWords() }.any { word -> recipeWords.any { it.isFormOf(word) } } }
 }
 
 /** The words of a product name that identify the food, with their Spanish and English forms. */

@@ -46,7 +46,7 @@ class AnalyzeFoodUseCase(
     private val visionService: GeminiVisionService,
     private val nowMillis: () -> Long = ::currentEpochMillis,
     private val estimateExpiration: EstimateExpirationDateUseCase = EstimateExpirationDateUseCase(nowMillis),
-    /** Language of the demo receipt's product names. */
+    /** Language of the product names: of the demo receipt, and of a scan's `name`. */
     private val language: () -> AppLanguage = ::currentLanguage,
 ) {
 
@@ -95,7 +95,7 @@ class AnalyzeFoodUseCase(
         val items = items
             .filter { it.confidence >= MIN_CONFIDENCE }
             // Receipts mix food with other products: the AI flags them, and clear names are caught here too.
-            .filter { it.isFood && !NonFood.isNonFood(it.name) }
+            .filter { it.isFood && !NonFood.isNonFood(it.name) && !NonFood.isNonFood(it.nameEs.orEmpty()) }
             .mapNotNull { result -> result.toPantryItem(now, purchasedAt ?: now) }
             .map { item ->
                 val expiredByDate = purchasedAt != null && (item.expirationDate ?: Long.MAX_VALUE) < now
@@ -106,7 +106,15 @@ class AnalyzeFoodUseCase(
 
     @OptIn(ExperimentalUuidApi::class)
     private fun GeminiAnalysisResult.toPantryItem(now: Long, purchasedAt: Long): PantryItem? {
-        val cleanName = name.toDisplayName()
+        val cleanEs = nameEs?.toDisplayName()?.takeIf { it.isNotEmpty() }
+        val cleanEn = nameEn?.toDisplayName()?.takeIf { it.isNotEmpty() }
+        // The model sometimes answers in the other language: the translation that matches the
+        // device wins over "name".
+        val inLanguage = when (language()) {
+            AppLanguage.ES -> cleanEs
+            AppLanguage.EN -> cleanEn
+        }
+        val cleanName = inLanguage ?: name.toDisplayName()
         if (cleanName.isEmpty()) return null
 
         val itemCategory = resolveCategory(cleanName)
@@ -135,6 +143,8 @@ class AnalyzeFoodUseCase(
             isSpoiled = isSpoiled,
             spoilageReason = spoilageReason?.trim()?.takeIf { isSpoiled && it.isNotEmpty() },
             ecoDisposalTip = ecoDisposalTip?.trim()?.takeIf { isSpoiled && it.isNotEmpty() },
+            nameEs = cleanEs,
+            nameEn = cleanEn,
         )
     }
 

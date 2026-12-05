@@ -65,6 +65,7 @@ import com.ecoalacena.app.core.MILLIS_PER_DAY
 import com.ecoalacena.app.core.currentEpochMillis
 import com.ecoalacena.app.core.i18n.AppStrings
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.platform.PlatformBackHandler
 import com.ecoalacena.app.presentation.platform.rememberCameraLauncher
@@ -558,7 +559,7 @@ private fun DraftItemCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 EditableName(
-                    name = draft.name,
+                    name = draft.displayName(LocalAppStrings.current.language),
                     enabled = enabled,
                     onRename = onRename,
                     trailing = {

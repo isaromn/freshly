@@ -7,7 +7,7 @@ import com.ecoalacena.app.core.i18n.AppStrings
 import com.ecoalacena.app.core.i18n.currentLanguage
 import com.ecoalacena.app.core.i18n.currentStrings
 import com.ecoalacena.app.domain.model.RecipeMode
-import com.ecoalacena.app.domain.model.localizedFoodName
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.domain.repository.PantryRepository
 import com.ecoalacena.app.domain.usecase.ConsumeRecipeIngredientsUseCase
 import com.ecoalacena.app.domain.usecase.EmptyPantryException
@@ -106,7 +106,7 @@ class RecipeViewModel(
                         status = RecipeStatus.CONTENT,
                         selectedMode = mode,
                         recipes = result.recipes,
-                        usedIngredients = result.ingredients.map { it.name.localizedFoodName(outputLanguage) },
+                        usedIngredients = result.ingredients.map { it.displayName(outputLanguage) },
                         aiNotice = result.aiFailure?.let { failure ->
                             val reason = failure.toGeminiUserMessage(
                                 strings = texts,

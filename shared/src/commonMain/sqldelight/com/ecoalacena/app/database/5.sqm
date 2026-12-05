@@ -1,0 +1,5 @@
+-- Version 5 -> 6: the scanner's name in Spanish and in English, shown in the language of the device.
+ALTER TABLE pantryItemEntity ADD COLUMN nameEs TEXT;
+ALTER TABLE pantryItemEntity ADD COLUMN nameEn TEXT;
+ALTER TABLE pantryEventEntity ADD COLUMN nameEs TEXT;
+ALTER TABLE pantryEventEntity ADD COLUMN nameEn TEXT;

@@ -14,7 +14,11 @@ CREATE TABLE pantryItemEntity (
     caloriesPerUnit INTEGER,
     proteinGrams REAL,
     carbsGrams REAL,
-    fatGrams REAL
+    fatGrams REAL,
+    -- The scanner's name in Spanish and in English, so the item can be shown in either language.
+    -- NULL for items typed by hand: their name is shown as written.
+    nameEs TEXT,
+    nameEn TEXT
 );
 
 -- One row per product consumed before it expired; summed for the "waste avoided" metric.
@@ -41,9 +45,9 @@ WHERE id = ?;
 insertItem:
 INSERT OR REPLACE INTO pantryItemEntity(
     id, name, category, quantity, unit, expirationDate, isOrganic,
-    caloriesPerUnit, proteinGrams, carbsGrams, fatGrams
+    caloriesPerUnit, proteinGrams, carbsGrams, fatGrams, nameEs, nameEn
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteById:
 DELETE FROM pantryItemEntity
@@ -86,7 +90,9 @@ CREATE TABLE pantryEventEntity (
     quantity REAL NOT NULL,
     unit TEXT NOT NULL,
     kind TEXT NOT NULL,
-    happenedAt INTEGER NOT NULL
+    happenedAt INTEGER NOT NULL,
+    nameEs TEXT,
+    nameEn TEXT
 );
 
 -- Products the user added to the shopping list by hand.
@@ -104,8 +110,8 @@ CREATE TABLE shoppingDismissalEntity (
 );
 
 insertEvent:
-INSERT INTO pantryEventEntity(name, category, quantity, unit, kind, happenedAt)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO pantryEventEntity(name, category, quantity, unit, kind, happenedAt, nameEs, nameEn)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 selectEventsSince:
 SELECT *

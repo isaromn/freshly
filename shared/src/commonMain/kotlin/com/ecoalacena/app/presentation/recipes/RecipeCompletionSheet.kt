@@ -88,6 +88,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ecoalacena.app.domain.model.ImpactMetrics
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.util.formatDecimal
 import com.ecoalacena.app.presentation.util.formatGrouped
@@ -332,7 +333,7 @@ private fun IngredientRow(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = item.name,
+                    text = item.displayName(strings.language),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )

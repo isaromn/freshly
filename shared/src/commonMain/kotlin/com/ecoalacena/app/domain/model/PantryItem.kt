@@ -92,6 +92,10 @@ data class PantryItem(
     val spoilageReason: String? = null,
     /** A circular-economy use for a spoiled item, e.g. "Good for compost". */
     val ecoDisposalTip: String? = null,
+    /** The scanner's name in Spanish, or `null` for items typed by hand. See [displayName]. */
+    val nameEs: String? = null,
+    /** The scanner's name in English, or `null` for items typed by hand. See [displayName]. */
+    val nameEn: String? = null,
 ) {
 
     /** What the nutrition fields refer to: 100 g / 100 ml, or one piece or pack. */

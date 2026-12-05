@@ -54,6 +54,7 @@ import com.ecoalacena.app.core.formatDate
 import com.ecoalacena.app.core.startOfDayUtc
 import com.ecoalacena.app.domain.model.Category
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.util.formatQuantity
 
@@ -124,7 +125,7 @@ fun AddPantryItemDialog(
 
     // `rememberSaveable` keeps what was typed through screen rotations. Only simple types are
     // stored (the category is kept by its name) so this also works outside Android.
-    var name by rememberSaveable(initialItem?.id) { mutableStateOf(initialItem?.name.orEmpty()) }
+    var name by rememberSaveable(initialItem?.id) { mutableStateOf(initialItem?.displayName(strings.language).orEmpty()) }
     var categoryName by rememberSaveable(initialItem?.id) {
         mutableStateOf((initialItem?.category ?: Category.OTHER).name)
     }

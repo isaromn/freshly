@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.util.formatDecimal
 
@@ -33,7 +34,7 @@ fun ConfirmConsumedDialog(
 
     ConfirmActionDialog(
         icon = Icons.Filled.Check,
-        title = strings.confirmConsumedTitle(item.name),
+        title = strings.confirmConsumedTitle(item.displayName(strings.language)),
         body = if (impactKg != null) {
             strings.confirmConsumedCounts(formatDecimal(impactKg, 2))
         } else {
@@ -59,7 +60,7 @@ fun ConfirmDiscardedDialog(
 
     ConfirmActionDialog(
         icon = Icons.Filled.Delete,
-        title = strings.confirmDiscardedTitle(item.name),
+        title = strings.confirmDiscardedTitle(item.displayName(strings.language)),
         body = strings.confirmDiscardedBody,
         confirmLabel = strings.actionDiscarded,
         accent = MaterialTheme.colorScheme.error,

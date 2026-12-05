@@ -87,6 +87,8 @@ class PantryRepositoryImpl(
                     item.unit,
                     PantryEventKind.DISCARDED.name,
                     discardedAtMillis,
+                    item.nameEs,
+                    item.nameEn,
                 )
             }
         }
@@ -105,6 +107,8 @@ class PantryRepositoryImpl(
                         unit = entity.unit,
                         kind = PantryEventKind.entries.firstOrNull { it.name == entity.kind } ?: PantryEventKind.CONSUMED,
                         happenedAt = entity.happenedAt,
+                        nameEs = entity.nameEs,
+                        nameEn = entity.nameEn,
                     )
                 }
             }
@@ -128,6 +132,8 @@ class PantryRepositoryImpl(
                     item.unit,
                     PantryEventKind.CONSUMED.name,
                     consumedAtMillis,
+                    item.nameEs,
+                    item.nameEn,
                 )
 
                 val eatenPart = item.copy(quantity = eaten)
@@ -167,6 +173,8 @@ private fun PantryDatabaseQueries.insertItem(item: PantryItem) {
         item.proteinGrams?.toDouble(),
         item.carbsGrams?.toDouble(),
         item.fatGrams?.toDouble(),
+        item.nameEs,
+        item.nameEn,
     )
 }
 
@@ -183,4 +191,6 @@ private fun PantryItemEntity.toDomain(): PantryItem =
         proteinGrams = proteinGrams?.toFloat(),
         carbsGrams = carbsGrams?.toFloat(),
         fatGrams = fatGrams?.toFloat(),
+        nameEs = nameEs,
+        nameEn = nameEn,
     )

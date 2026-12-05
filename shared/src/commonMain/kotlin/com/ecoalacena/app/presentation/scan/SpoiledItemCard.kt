@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.util.formatQuantity
 
@@ -59,7 +60,7 @@ internal fun SpoiledItemCard(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "${item.name} · ${formatQuantity(item.quantity)} ${strings.unitShort(item.unit)}",
+                text = "${item.displayName(strings.language)} · ${formatQuantity(item.quantity)} ${strings.unitShort(item.unit)}",
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
             )

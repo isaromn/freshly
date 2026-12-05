@@ -6,6 +6,7 @@ import com.ecoalacena.app.core.i18n.AppStrings
 import com.ecoalacena.app.core.i18n.currentStrings
 import com.ecoalacena.app.core.wholeDaysBetween
 import com.ecoalacena.app.domain.model.PantryItem
+import com.ecoalacena.app.domain.model.displayName
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
@@ -81,7 +82,7 @@ class ExpirationAlertPlanner(
             ExpirationAlert(
                 itemId = item.id,
                 triggerAtMillis = triggerAt,
-                title = texts.expirationAlertTitle(item.name, daysLeft),
+                title = texts.expirationAlertTitle(item.displayName(texts.language), daysLeft),
                 message = texts.expirationAlertBody,
             )
         }

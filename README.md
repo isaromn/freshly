@@ -7,7 +7,7 @@
 **Scan your groceries, eat them before they expire, and see what you save.**
 
 [![CI](https://github.com/isaromn/freshly/actions/workflows/ci.yml/badge.svg)](https://github.com/isaromn/freshly/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-238%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-247%20passing-brightgreen)
 ![Shared code](https://img.shields.io/badge/shared%20code-95%25-7F52FF)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
@@ -379,7 +379,7 @@ Notifications are local to each device and need the user's permission, asked on 
 <details>
 <summary><b>Tests and coverage</b></summary>
 
-238 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
+247 tests in `commonTest` and `jvmTest` cover the offline recipe engine, expiry and alert planning, nutrition
 estimates, use cases, repositories (against a real in-memory SQLite database) and ViewModels. CI runs them on
 every push, on the JVM and on the iOS simulator.
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ecoalacena.app.domain.model.displayName
 import com.ecoalacena.app.domain.model.disposalMethod
 import com.ecoalacena.app.presentation.i18n.LocalAppStrings
 import com.ecoalacena.app.presentation.util.formatQuantity
@@ -117,7 +118,7 @@ private fun ExpiredDetails(items: List<PantryItemUi>) {
                 val item = ui.item
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "• ${item.name} · ${formatQuantity(item.quantity)} ${strings.unitShort(item.unit)}",
+                        text = "• ${item.displayName(strings.language)} · ${formatQuantity(item.quantity)} ${strings.unitShort(item.unit)}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
@@ -155,7 +156,7 @@ private fun ExpiredDetails(items: List<PantryItemUi>) {
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = group.joinToString(", ") { it.item.name },
+                        text = group.joinToString(", ") { it.item.displayName(strings.language) },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurfaceVariant,

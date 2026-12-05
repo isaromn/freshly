@@ -16,6 +16,9 @@ data class PantryEvent(
     val unit: String,
     val kind: PantryEventKind,
     val happenedAt: Long,
+    /** The scanner's names of the item, carried to the shopping list. */
+    val nameEs: String? = null,
+    val nameEn: String? = null,
 )
 
 /** Estimated kilograms of food thrown away in these events (items whose weight cannot be estimated are skipped). */
