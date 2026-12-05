@@ -34,7 +34,8 @@ class AlertingPantryRepository(
     override suspend fun markConsumed(item: PantryItem, consumedAtMillis: Long, quantity: Double): Double {
         val savedKg = delegate.markConsumed(item, consumedAtMillis, quantity)
         val left = item.quantity - quantity.coerceIn(0.0, item.quantity)
-        if (left <= USED_UP_EPSILON) notify { alerts.onItemUsedUp(item) }
+        // Nothing left: its alert no longer makes sense.
+        if (left <= USED_UP_EPSILON) notify { alerts.onItemRemoved(item.id) }
         return savedKg
     }
 

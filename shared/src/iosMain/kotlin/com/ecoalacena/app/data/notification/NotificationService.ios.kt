@@ -51,22 +51,19 @@ actual class NotificationService(
         alertHour: Int,
         notifyIfLate: Boolean,
     ) {
-        val alert = planner.plan(item, daysBefore, alertHour, currentEpochMillis(), notifyIfLate)
-        if (alert == null) {
-            center.removePendingNotificationRequestsWithIdentifiers(listOf(identifierOf(item.id)))
-            return
-        }
-
-        val date = NSDate.dateWithTimeIntervalSince1970(alert.triggerAtMillis / MILLIS_PER_SECOND)
+        center.removePendingNotificationRequestsWithIdentifiers(identifiersOf(item.id))
         val units = NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay or
             NSCalendarUnitHour or NSCalendarUnitMinute or NSCalendarUnitSecond
-        val components = NSCalendar.currentCalendar.components(units, fromDate = date)
-        val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
-        add(identifierOf(item.id), alert.title, alert.message, trigger)
+        planner.plan(item, daysBefore, alertHour, currentEpochMillis(), notifyIfLate).forEachIndexed { index, alert ->
+            val date = NSDate.dateWithTimeIntervalSince1970(alert.triggerAtMillis / MILLIS_PER_SECOND)
+            val components = NSCalendar.currentCalendar.components(units, fromDate = date)
+            val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
+            add(identifierOf(item.id, index), alert.title, alert.message, trigger)
+        }
     }
 
     actual override fun cancelNotification(itemId: String) {
-        val identifiers = listOf(identifierOf(itemId))
+        val identifiers = identifiersOf(itemId)
         center.removePendingNotificationRequestsWithIdentifiers(identifiers)
         center.removeDeliveredNotificationsWithIdentifiers(identifiers)
     }
@@ -93,7 +90,11 @@ actual class NotificationService(
         center.addNotificationRequest(request, withCompletionHandler = null)
     }
 
-    private fun identifierOf(itemId: String) = "expiry-$itemId"
+    private fun identifierOf(itemId: String, index: Int) = "expiry-$itemId-$index"
+
+    /** Every id an item's alerts can have, plus the single id older versions used. */
+    private fun identifiersOf(itemId: String): List<String> =
+        List(ExpirationAlertPlanner.MAX_ALERTS_PER_ITEM) { identifierOf(itemId, it) } + "expiry-$itemId"
 
     private companion object {
         const val MILLIS_PER_SECOND = 1000.0

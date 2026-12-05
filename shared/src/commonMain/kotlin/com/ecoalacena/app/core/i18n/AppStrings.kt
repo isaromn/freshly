@@ -257,9 +257,6 @@ interface AppStrings {
     fun expirationAlertTitle(name: String, daysLeft: Int): String
     val expirationAlertBody: String
 
-    /** Household update when the last of an item is used. */
-    fun usedUpAlertTitle(name: String): String
-    val usedUpAlertBody: String
     val testAlertTitle: String
     val testAlertBody: String
 
@@ -272,8 +269,6 @@ interface AppStrings {
     val alertLeadTitle: String
     fun alertLeadLabel(lead: AlertLead): String
     val alertHourTitle: String
-    val householdUpdates: String
-    val householdUpdatesHint: String
     val sendTestAlert: String
     val testAlertSent: String
     val notificationsDenied: String

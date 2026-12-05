@@ -12,7 +12,6 @@ sealed interface SettingsIntent {
     data class NotificationsToggled(val enabled: Boolean) : SettingsIntent
     data class LeadSelected(val lead: AlertLead) : SettingsIntent
     data class AlertHourSelected(val hour: Int) : SettingsIntent
-    data class HouseholdUpdatesToggled(val enabled: Boolean) : SettingsIntent
     data object SendTestAlert : SettingsIntent
 
     /** The answer of the system permission dialog the screen opened after [SettingsEffect.RequestPermission]. */

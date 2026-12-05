@@ -380,9 +380,6 @@ object SpanishStrings : AppStrings {
         }
 
     override val expirationAlertBody = "Revisa las recetas para aprovecharlo antes de que se dañe."
-    override fun usedUpAlertTitle(name: String) = "🧺 Se acabó: $name"
-    override val usedUpAlertBody =
-        "Ya aparece en las sugerencias de tu lista de compras. Compártela con tu hogar para no comprarlo dos veces."
     override val testAlertTitle = "🥬 Las alertas de Freshly están activas"
     override val testAlertBody = "Así te avisaremos cuando un alimento esté por vencer."
 
@@ -397,22 +394,18 @@ object SpanishStrings : AppStrings {
     override fun alertLeadLabel(lead: AlertLead) =
         when (lead) {
             AlertLead.SAME_DAY -> "El mismo día"
-            AlertLead.ONE_DAY -> "1 día antes"
-            AlertLead.TWO_DAYS -> "2 días antes"
+            AlertLead.ONE_DAY -> "Desde 1 día antes"
+            AlertLead.TWO_DAYS -> "Desde 2 días antes"
         }
 
     override val alertHourTitle = "Hora del aviso"
-    override val householdUpdates = "Avisos para el hogar"
-    override val householdUpdatesHint =
-        "Avisa cuando algo se acaba, para contárselo a tu hogar y no comprarlo dos veces"
     override val sendTestAlert = "Enviar alerta de prueba"
     override val testAlertSent = "Alerta de prueba enviada"
     override val notificationsDenied =
         "Las notificaciones están bloqueadas. Permítelas para Freshly en los ajustes del sistema."
     override val notificationsDeviceNote =
         "Las alertas se guardan en este dispositivo. En el computador, al cerrar la ventana Freshly sigue en la " +
-            "barra de menú para que las alertas lleguen; si sales de la app, se detienen hasta que la abras. " +
-            "Los avisos del hogar no se sincronizan entre dispositivos: comparte tu lista desde Compras."
+            "barra de menú para que las alertas lleguen; si sales de la app, se detienen hasta que la abras."
 
     // ---- Desktop menu bar / tray ----
     override val trayOpen = "Abrir Freshly"

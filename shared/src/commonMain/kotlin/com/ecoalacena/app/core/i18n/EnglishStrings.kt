@@ -382,9 +382,6 @@ object EnglishStrings : AppStrings {
         }
 
     override val expirationAlertBody = "Check recipes to use it before it spoils."
-    override fun usedUpAlertTitle(name: String) = "🧺 $name ran out"
-    override val usedUpAlertBody =
-        "It's now suggested on your shopping list. Share the list with your household so nobody buys it twice."
     override val testAlertTitle = "🥬 Freshly alerts are on"
     override val testAlertBody = "This is how you'll hear about food that is about to expire."
 
@@ -399,22 +396,18 @@ object EnglishStrings : AppStrings {
     override fun alertLeadLabel(lead: AlertLead) =
         when (lead) {
             AlertLead.SAME_DAY -> "Same day"
-            AlertLead.ONE_DAY -> "1 day before"
-            AlertLead.TWO_DAYS -> "2 days before"
+            AlertLead.ONE_DAY -> "From 1 day before"
+            AlertLead.TWO_DAYS -> "From 2 days before"
         }
 
     override val alertHourTitle = "Alert time"
-    override val householdUpdates = "Household updates"
-    override val householdUpdatesHint =
-        "Alert when something runs out, so you can tell your household and avoid buying it twice"
     override val sendTestAlert = "Send a test alert"
     override val testAlertSent = "Test alert sent"
     override val notificationsDenied =
         "Notifications are blocked. Allow them for Freshly in the system settings."
     override val notificationsDeviceNote =
         "Alerts are stored on this device. On a computer, closing the window keeps Freshly in the menu bar " +
-            "so alerts still arrive; quitting it stops them until you open it again. " +
-            "Household updates do not sync between devices: share your list from the Shopping tab."
+            "so alerts still arrive; quitting it stops them until you open it again."
 
     // ---- Desktop menu bar / tray ----
     override val trayOpen = "Open Freshly"

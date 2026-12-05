@@ -61,16 +61,15 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun leadHourAndHouseholdChoicesAreSaved() = runTest {
+    fun leadAndHourChoicesAreSaved() = runTest {
         settings.settings.value = NotificationSettings()
         val viewModel = viewModel()
 
         viewModel.onIntent(SettingsIntent.LeadSelected(AlertLead.SAME_DAY))
         viewModel.onIntent(SettingsIntent.AlertHourSelected(18))
-        viewModel.onIntent(SettingsIntent.HouseholdUpdatesToggled(false))
 
         assertEquals(
-            NotificationSettings(lead = AlertLead.SAME_DAY, alertHour = 18, householdUpdates = false),
+            NotificationSettings(lead = AlertLead.SAME_DAY, alertHour = 18),
             settings.settings.value,
         )
     }

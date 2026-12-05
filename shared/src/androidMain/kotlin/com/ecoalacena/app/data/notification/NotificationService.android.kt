@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Expiration alerts are one-off WorkManager jobs, one per item ("expiry-<id>"), so they still
- * arrive after the app is closed or the phone restarts.
+ * Expiration alerts are one-off WorkManager jobs, one per item and day, tagged "expiry-<id>", so
+ * they still arrive after the app is closed or the phone restarts.
  */
 actual class NotificationService(
     private val context: Context,
@@ -32,28 +32,32 @@ actual class NotificationService(
         notifyIfLate: Boolean,
     ) {
         val now = currentEpochMillis()
-        val alert = planner.plan(item, daysBefore, alertHour, now, notifyIfLate)
-        if (alert == null) {
-            workManager.cancelUniqueWork(workNameOf(item.id))
-            return
+        cancelPending(item.id)
+        planner.plan(item, daysBefore, alertHour, now, notifyIfLate).forEachIndexed { index, alert ->
+            val request = OneTimeWorkRequestBuilder<ExpirationAlertWorker>()
+                .setInitialDelay((alert.triggerAtMillis - now).coerceAtLeast(0), TimeUnit.MILLISECONDS)
+                .addTag(tagOf(item.id))
+                .setInputData(
+                    workDataOf(
+                        ExpirationAlertWorker.KEY_ITEM_ID to item.id,
+                        ExpirationAlertWorker.KEY_TITLE to alert.title,
+                        ExpirationAlertWorker.KEY_MESSAGE to alert.message,
+                    ),
+                )
+                .build()
+            workManager.enqueueUniqueWork("${tagOf(item.id)}-$index", ExistingWorkPolicy.REPLACE, request)
         }
-
-        val request = OneTimeWorkRequestBuilder<ExpirationAlertWorker>()
-            .setInitialDelay((alert.triggerAtMillis - now).coerceAtLeast(0), TimeUnit.MILLISECONDS)
-            .setInputData(
-                workDataOf(
-                    ExpirationAlertWorker.KEY_ITEM_ID to item.id,
-                    ExpirationAlertWorker.KEY_TITLE to alert.title,
-                    ExpirationAlertWorker.KEY_MESSAGE to alert.message,
-                ),
-            )
-            .build()
-        workManager.enqueueUniqueWork(workNameOf(item.id), ExistingWorkPolicy.REPLACE, request)
     }
 
     actual override fun cancelNotification(itemId: String) {
-        workManager.cancelUniqueWork(workNameOf(itemId))
+        cancelPending(itemId)
         AndroidNotifications.cancel(context, notificationIdOf(itemId))
+    }
+
+    private fun cancelPending(itemId: String) {
+        workManager.cancelAllWorkByTag(tagOf(itemId))
+        // Alerts planned by older versions were one unique job named like the tag.
+        workManager.cancelUniqueWork(tagOf(itemId))
     }
 
     actual override fun showInstantNotification(title: String, message: String) {
@@ -62,7 +66,7 @@ actual class NotificationService(
 
     actual override suspend fun requestPermission(): Boolean = AndroidNotifications.canNotify(context)
 
-    private fun workNameOf(itemId: String) = "expiry-$itemId"
+    private fun tagOf(itemId: String) = "expiry-$itemId"
 
     private companion object {
         const val INSTANT_ID_START = 1_000_000

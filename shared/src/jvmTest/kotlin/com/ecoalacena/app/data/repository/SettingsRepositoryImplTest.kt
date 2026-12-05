@@ -26,7 +26,7 @@ class SettingsRepositoryImplTest {
 
     @Test
     fun savedSettingsAreReadBack() = runTest {
-        val chosen = NotificationSettings(enabled = false, lead = AlertLead.SAME_DAY, alertHour = 20, householdUpdates = false)
+        val chosen = NotificationSettings(enabled = false, lead = AlertLead.SAME_DAY, alertHour = 20)
 
         repository.saveNotificationSettings(chosen)
 

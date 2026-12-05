@@ -43,7 +43,6 @@ class SettingsViewModel(
 
             is SettingsIntent.LeadSelected -> update { it.copy(lead = intent.lead) }
             is SettingsIntent.AlertHourSelected -> update { it.copy(alertHour = intent.hour) }
-            is SettingsIntent.HouseholdUpdatesToggled -> update { it.copy(householdUpdates = intent.enabled) }
             SettingsIntent.SendTestAlert -> askPermission(PendingAction.TEST_ALERT)
             is SettingsIntent.PermissionResult -> onPermissionResult(intent.granted)
         }

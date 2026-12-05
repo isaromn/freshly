@@ -13,13 +13,11 @@ enum class AlertLead(val daysBefore: Int) {
  * @property enabled turns every notification of the app on or off.
  * @property lead how many days before an item expires its alert arrives.
  * @property alertHour hour of the day (0–23, local time) at which expiration alerts arrive.
- * @property householdUpdates alerts when something runs out, so the household does not buy it twice.
  */
 data class NotificationSettings(
     val enabled: Boolean = true,
     val lead: AlertLead = AlertLead.TWO_DAYS,
     val alertHour: Int = DEFAULT_ALERT_HOUR,
-    val householdUpdates: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_ALERT_HOUR = 9

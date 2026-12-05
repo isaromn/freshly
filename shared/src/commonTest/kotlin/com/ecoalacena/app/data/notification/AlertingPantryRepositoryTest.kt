@@ -62,13 +62,13 @@ class AlertingPantryRepositoryTest {
     }
 
     @Test
-    fun usingTheLastOfAnItemCancelsItsAlertAndTellsTheHousehold() = runTest {
+    fun usingTheLastOfAnItemCancelsItsAlert() = runTest {
         pantry.upsert(milk)
 
         repository.markConsumed(milk, TEST_NOW)
 
         assertEquals(listOf("milk"), notifier.cancelled)
-        assertEquals(listOf(EnglishStrings.usedUpAlertTitle("Whole Milk")), notifier.shown.map { it.first })
+        assertTrue(notifier.shown.isEmpty())
     }
 
     @Test
@@ -78,16 +78,6 @@ class AlertingPantryRepositoryTest {
         repository.markConsumed(milk, TEST_NOW, quantity = 0.5)
 
         assertTrue(notifier.cancelled.isEmpty())
-        assertTrue(notifier.shown.isEmpty())
-    }
-
-    @Test
-    fun householdUpdatesCanBeTurnedOff() = runTest {
-        settings.settings.value = NotificationSettings(householdUpdates = false)
-        pantry.upsert(milk)
-
-        repository.markConsumed(milk, TEST_NOW)
-
         assertTrue(notifier.shown.isEmpty())
     }
 

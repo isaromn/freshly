@@ -19,7 +19,7 @@ actual class NotificationService(
 ) : ExpirationNotifier {
 
     private val timer = Timer("freshly-alerts", true)
-    private val pending = ConcurrentHashMap<String, TimerTask>()
+    private val pending = ConcurrentHashMap<String, List<TimerTask>>()
 
     actual override suspend fun scheduleExpirationAlert(
         item: PantryItem,
@@ -27,19 +27,20 @@ actual class NotificationService(
         alertHour: Int,
         notifyIfLate: Boolean,
     ) {
-        pending.remove(item.id)?.cancel()
+        cancelNotification(item.id)
         val now = currentEpochMillis()
-        val alert = planner.plan(item, daysBefore, alertHour, now, notifyIfLate) ?: return
+        val alerts = planner.plan(item, daysBefore, alertHour, now, notifyIfLate)
+        if (alerts.isEmpty()) return
 
-        val task = timer.schedule(delay = (alert.triggerAtMillis - now).coerceAtLeast(0)) {
-            pending.remove(item.id)
-            showInstantNotification(alert.title, alert.message)
+        pending[item.id] = alerts.map { alert ->
+            timer.schedule(delay = (alert.triggerAtMillis - now).coerceAtLeast(0)) {
+                showInstantNotification(alert.title, alert.message)
+            }
         }
-        pending[item.id] = task
     }
 
     actual override fun cancelNotification(itemId: String) {
-        pending.remove(itemId)?.cancel()
+        pending.remove(itemId)?.forEach { it.cancel() }
     }
 
     actual override fun showInstantNotification(title: String, message: String) {

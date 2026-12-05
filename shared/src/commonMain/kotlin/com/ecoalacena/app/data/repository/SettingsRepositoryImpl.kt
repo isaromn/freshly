@@ -34,7 +34,6 @@ class SettingsRepositoryImpl(
                 queries.upsertSetting(KEY_ENABLED, settings.enabled.toString())
                 queries.upsertSetting(KEY_LEAD, settings.lead.name)
                 queries.upsertSetting(KEY_ALERT_HOUR, settings.alertHour.toString())
-                queries.upsertSetting(KEY_HOUSEHOLD, settings.householdUpdates.toString())
             }
         }
     }
@@ -43,7 +42,6 @@ class SettingsRepositoryImpl(
         const val KEY_ENABLED = "notifications.enabled"
         const val KEY_LEAD = "notifications.lead"
         const val KEY_ALERT_HOUR = "notifications.alertHour"
-        const val KEY_HOUSEHOLD = "notifications.household"
     }
 
     /** Missing or unreadable values keep their default. */
@@ -53,7 +51,6 @@ class SettingsRepositoryImpl(
             enabled = get(KEY_ENABLED)?.toBooleanStrictOrNull() ?: defaults.enabled,
             lead = AlertLead.entries.firstOrNull { it.name == get(KEY_LEAD) } ?: defaults.lead,
             alertHour = get(KEY_ALERT_HOUR)?.toIntOrNull()?.takeIf { it in 0..23 } ?: defaults.alertHour,
-            householdUpdates = get(KEY_HOUSEHOLD)?.toBooleanStrictOrNull() ?: defaults.householdUpdates,
         )
     }
 }

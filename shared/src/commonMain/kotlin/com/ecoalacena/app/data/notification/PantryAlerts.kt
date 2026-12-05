@@ -9,8 +9,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Keeps the notifications in line with the pantry and the user's settings: schedules an alert
- * when food is saved, cancels it when the food leaves the pantry, and tells the household when
- * something runs out.
+ * when food is saved and cancels it when the food leaves the pantry.
  */
 class PantryAlerts(
     private val notifier: ExpirationNotifier,
@@ -25,16 +24,6 @@ class PantryAlerts(
 
     fun onItemRemoved(itemId: String) {
         notifier.cancelNotification(itemId)
-    }
-
-    /** The last of [item] was eaten: no more alerts for it, and a household update if enabled. */
-    suspend fun onItemUsedUp(item: PantryItem) {
-        notifier.cancelNotification(item.id)
-        val current = settings.observeNotificationSettings().first()
-        if (current.enabled && current.householdUpdates) {
-            val texts = strings()
-            notifier.showInstantNotification(texts.usedUpAlertTitle(item.name), texts.usedUpAlertBody)
-        }
     }
 
     /**

@@ -58,7 +58,7 @@ out of the box on Android, iOS and Desktop. Steps 1 to 5 need no key at all.
 
 1. Open **Scanner** and tap **Load sample receipt (Demo Mode)**. Edit anything you like and tap
    **Add 5 items to my pantry**. Food that expires soon triggers an alert a few seconds later.
-2. On **Pantry**, mark an item as *Consumed* (a household update arrives) and another one as *Discarded*.
+2. On **Pantry**, mark an item as *Consumed* and another one as *Discarded*.
 3. Open **Recipes**, switch between *Use what expires* and *Cook with what I have*, and open a recipe to see
    its steps and nutrition per serving.
 4. Open **Impact** to see the money saved and lost (COP or USD), and the **Shopping** list, which now
@@ -95,7 +95,7 @@ expect class NotificationService : ExpirationNotifier {
 
 | Platform | `actual` implementation |
 |---|---|
-| Android | One WorkManager job per item, so alerts survive app restarts and reboots |
+| Android | One WorkManager job per item and day, so alerts survive app restarts and reboots |
 | iOS | A `UNCalendarNotificationTrigger` kept by the system |
 | Desktop | A timer while the app lives in the macOS menu bar or the system tray |
 
@@ -119,10 +119,10 @@ expect class NotificationService : ExpirationNotifier {
 | The problem | What Freshly does |
 |---|---|
 | "I forgot I had it." | One photo of the receipt fills the pantry, with an expiry date for every item. |
-| "I didn't see it was going bad." | The pantry is ordered by urgency, and an alert arrives 2 days, 1 day or the same day before, at the hour you choose. |
+| "I didn't see it was going bad." | The pantry is ordered by urgency, and alerts arrive every day from 2 days or 1 day before, or only on the day, at the hour you choose. |
 | "I don't know what to cook with this." | Recipes built from the food that expires first, with or without internet. |
 | "It's just a few coins." | The Impact screen shows the money saved and the money lost to waste, in COP or USD. |
-| "We both bought milk again." | A household update when something runs out, and a shopping list you can share. |
+| "I bought milk again." | A shopping list built from what you used up or threw away, which you can share. |
 
 **An optimization problem.** With a fixed stock of food and limited time, the goal is to eat as much as possible
 before it expires. Freshly estimates every expiry date, orders the pantry by urgency (first to expire, first out),
@@ -144,8 +144,8 @@ every figure it shows is an estimate. But it can help one household, and one fri
 - **Expired food banner**: a compact banner that unfolds to explain how to dispose of each kind of food.
 - **Hybrid recipes**: Gemini recipes with the ingredients closest to expiring, always together with an
   **offline recipe engine**; servings, calories and macros per cooked serving, and Unsplash photos with credit.
-- **Expiration alerts and household updates**: local notifications at the hour and lead time you choose, and
-  a notification when something runs out.
+- **Expiration alerts**: local notifications every day from the lead time you choose until the expiration
+  day, at the hour you choose.
 - **Shopping list**: suggestions from what you used up or threw away, products added by hand, and sharing.
 - **Impact dashboard**: money saved and lost (COP or USD), kilograms saved, CO₂e avoided, calories, servings
   and protein.
@@ -361,7 +361,6 @@ Notifications are local to each device and need the user's permission, asked on 
 - **Desktop**: alerts are messages of Freshly's menu bar (macOS) or tray (Windows/Linux) icon. Closing the
   window keeps Freshly running there, so alerts keep arriving; choose **Quit Freshly** in that icon's menu to
   stop it. Once it has quit, alerts are planned again the next time it starts.
-- Household updates are not synced between devices.
 
 </details>
 

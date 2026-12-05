@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Card
@@ -94,7 +93,7 @@ private fun SettingsContent(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        // One column on phones; on computer windows the alert options and the household
+        // One column on phones; on computer windows the alert options and the test alert
         // card sit side by side and use the whole width, like the pantry grid.
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val twoColumns = maxWidth >= TWO_COLUMN_MIN_WIDTH
@@ -116,11 +115,11 @@ private fun SettingsContent(
                 if (twoColumns) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         AlertsCard(state.settings, onIntent, Modifier.weight(1f))
-                        HouseholdColumn(state.settings, onIntent, Modifier.weight(1f))
+                        TestAlertColumn(state.settings, onIntent, Modifier.weight(1f))
                     }
                 } else {
                     AlertsCard(state.settings, onIntent)
-                    HouseholdColumn(state.settings, onIntent)
+                    TestAlertColumn(state.settings, onIntent)
                 }
             }
         }
@@ -189,9 +188,9 @@ private fun AlertsCard(
     }
 }
 
-/** Household updates, the test alert and what the alerts can and cannot do. */
+/** The test alert and what the alerts can and cannot do. */
 @Composable
-private fun HouseholdColumn(
+private fun TestAlertColumn(
     settings: NotificationSettings,
     onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -200,16 +199,6 @@ private fun HouseholdColumn(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (settings.enabled) {
-            SettingsCard {
-                SwitchRow(
-                    icon = Icons.Filled.Groups,
-                    title = strings.householdUpdates,
-                    hint = strings.householdUpdatesHint,
-                    checked = settings.householdUpdates,
-                    onCheckedChange = { onIntent(SettingsIntent.HouseholdUpdatesToggled(it)) },
-                )
-            }
-
             FilledTonalButton(
                 onClick = { onIntent(SettingsIntent.SendTestAlert) },
                 modifier = Modifier.fillMaxWidth(),

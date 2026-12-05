@@ -10,10 +10,11 @@ import com.ecoalacena.app.domain.model.PantryItem
 interface ExpirationNotifier {
 
     /**
-     * Schedules (or replaces) the alert of [item] for [daysBefore] days before it expires, at
-     * [alertHour] local time. Items without an expiration date, already expired, or whose alert
-     * time has passed get no alert, unless [notifyIfLate] asks to alert right away instead (used
-     * for food that was just added and is already close to expiring).
+     * Schedules (or replaces) the alerts of [item]: one a day at [alertHour] local time, from
+     * [daysBefore] days before it expires up to the expiration day. Items without an expiration
+     * date or already expired get none, and alert times that have passed are skipped, unless
+     * [notifyIfLate] asks to alert right away instead (used for food that was just added and is
+     * already close to expiring).
      */
     suspend fun scheduleExpirationAlert(
         item: PantryItem,
@@ -22,7 +23,7 @@ interface ExpirationNotifier {
         notifyIfLate: Boolean = false,
     )
 
-    /** Cancels the pending alert of the item with [itemId] and removes it if it is on screen. */
+    /** Cancels the pending alerts of the item with [itemId] and removes the one on screen. */
     fun cancelNotification(itemId: String)
 
     /** Shows a notification now. */
