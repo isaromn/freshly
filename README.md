@@ -52,9 +52,10 @@ People who live alone waste the most food per person, and young adults waste mor
 ## Judge's walkthrough (2 minutes)
 
 Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/releases/latest), or
-[run it from source](#getting-started). **No setup is needed**: the release builds and the source code include
-**temporary Gemini and Unsplash keys for the judging period**, so the AI scanner, AI recipes and recipe photos work
-out of the box on Android, iOS and Desktop. Steps 1 to 5 need no key at all.
+[run it from source](#getting-started) (it needs Android Studio, plus Xcode for iOS). **No API keys to configure**:
+the release builds and the source code include **temporary Gemini and Unsplash keys for the judging period**, so the
+AI scanner, AI recipes and recipe photos work out of the box on Android, iOS and Desktop. Steps 1 to 5 need no key
+at all.
 
 1. Open **Scanner** and tap **Load sample receipt (Demo Mode)**. Edit anything you like and tap
    **Add 5 items to my pantry**. Food that expires soon triggers an alert a few seconds later.
@@ -290,7 +291,7 @@ git clone https://github.com/isaromn/freshly.git
 cd freshly
 ```
 
-That's all: the project includes temporary API keys for the judging period, so it runs with its AI features right
+No key setup is needed: the project includes temporary API keys for the judging period, so it runs with its AI features right
 after cloning. To use your own keys, see [Add your API keys](#add-your-api-keys).
 
 **Run**
