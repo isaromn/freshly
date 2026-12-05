@@ -57,7 +57,6 @@ val ON_TERTIARY_CONTAINER_DARK = Color(0xFFF0D6B2) // Text on Money Containers
 // --- Typography & Text (Clean Warm Cream) ---
 val LINEN_WHITE = Color(0xFFECEAE0) // Standard Header & Body Text across all screens
 val MUTED_SLATE_TEXT = Color(0xFF92A89A) // Subtitles & Placeholders
-val INVERSE_ON_SURFACE_DARK = Color(0xFF121815)
 
 // --- Errors & Alerts (Soft Terracotta Clay) ---
 val TERRACOTTA_ALERT_ACCENT = Color(0xFFCB6E68) // Soft Muted Terracotta

@@ -44,6 +44,10 @@ private val ecoLightColorScheme = lightColorScheme(
     onError = SNOW_WHITE,
     errorContainer = TERRACOTTA_CONTAINER,
     onErrorContainer = CHARCOAL,
+    // Snackbars: the deep green of the summary card with white text.
+    inverseSurface = SAGE_GREEN,
+    inverseOnSurface = SNOW_WHITE,
+    inversePrimary = SAGE_CONTAINER,
 )
 
 private val ecoDarkColorScheme = darkColorScheme(
@@ -70,8 +74,10 @@ private val ecoDarkColorScheme = darkColorScheme(
     surfaceVariant = NIGHT_SURFACE_VARIANT,
     onSurfaceVariant = MUTED_SLATE_TEXT,
     surfaceTint = FOOD_MINT_ACCENT,
-    inverseSurface = LINEN_WHITE,
-    inverseOnSurface = INVERSE_ON_SURFACE_DARK,
+    // Snackbars: a raised green bar with light text, not a bright white bar on the dark screen.
+    inverseSurface = NIGHT_CONTAINER_HIGHEST,
+    inverseOnSurface = LINEN_WHITE,
+    inversePrimary = FOOD_MINT_ACCENT,
 
     // Without these, Material falls back to its purple-tinted defaults: cards, navigation bar
     // and dialogs would not match the green palette in dark mode.
