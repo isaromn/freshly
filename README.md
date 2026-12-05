@@ -19,10 +19,6 @@
 
 <img src="docs/assets/demo.gif" alt="Scanning the demo receipt, the pantry filling up and a recipe built from what expires first" width="300" />
 
-<a href="https://drive.google.com/file/d/1UE3sSy_K7aebWQOUcv81W_sNFWcuIiA7/view?usp=sharing"><img src="docs/assets/video-thumbnail.jpg" alt="Demo video: Freshly running on Android, macOS and iOS at the same time" width="640" /></a>
-
-*Freshly on Android, macOS and iOS at the same time: click to watch the demo video.*
-
 </div>
 
 ---
@@ -238,7 +234,7 @@ flowchart LR
 ├── androidApp/   # Android entry point (Activity, Application)
 ├── desktopApp/   # Desktop (JVM) entry point, window and menu bar icon
 ├── iosApp/       # Xcode project and SwiftUI entry point
-├── docs/assets/  # Logo, demo GIF, video thumbnail and screenshots used in this README
+├── docs/assets/  # Logo, demo GIF and screenshots used in this README
 └── shared/
     └── src/
         ├── commonMain/
