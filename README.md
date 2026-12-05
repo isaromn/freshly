@@ -296,9 +296,8 @@ The iOS build links the system SQLite library through `iosApp/Configuration/Conf
 
 ### Add your API keys
 
-**For the contest judging period the project already includes temporary Gemini and Unsplash keys**
-(`shared/src/commonMain/kotlin/com/ecoalacena/app/core/ContestKeys.kt`, stored encoded), so nothing needs to be
-configured. They will be revoked after the contest; these steps are for using your own keys, which always take
+**For the contest judging period the project already includes temporary Gemini and Unsplash keys**, so nothing
+needs to be configured. They will be revoked after the contest; these steps are for using your own keys, which always take
 precedence. Without any key Freshly still builds and works with Demo Mode and the offline recipes.
 **One file, `local.properties`, configures Android, iOS and Desktop**: when the project is built, Gradle turns it
 into a Kotlin object in the shared code (`Secrets`, under `shared/build/`), so the same key reaches every platform
