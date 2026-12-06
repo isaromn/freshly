@@ -78,22 +78,38 @@ On Windows, Linux or an Intel Mac, use option B to run the desktop app.
 
 ### Option B: clone and run from source
 
-The desktop app only needs **Git** and a **JDK 17 or newer**. Gradle downloads the JDK 21 it builds with (about
-200 MB) and every library by itself, so the first run can take 10 to 30 minutes depending on the connection. While
-the JDK downloads, the terminal only shows `Starting a Gradle Daemon...` for several minutes: it is not frozen. Later
-runs open the app in under a minute.
+**What you need**
 
-1. Check Java with `java -version`. If it is missing or older than 17, install one and **open a new terminal**:
+| To run | You need |
+|---|---|
+| Desktop (Windows, macOS, Linux) | **Git**, **internet** and a **JDK 17 or newer** (JDK 21 recommended) |
+| Android | Android Studio, which brings its own JDK and the Android SDK |
+| iOS | A Mac with Xcode and a JDK installed on the Mac |
 
-   | System | Command |
+Nothing else: no environment variables, no API keys and no other installs. Gradle downloads every library by
+itself.
+
+1. **Check Java.** Run `java -version` and look at the first line:
+
+   | It shows | What to do |
+   |---|---|
+   | version **21** | Go to step 2. Gradle uses this JDK and downloads nothing extra. |
+   | version 17 to 20, or 22 or newer | Go to step 2. It works, but Gradle also downloads a JDK 21 (about 200 MB) on the first run. To skip that download, install JDK 21 as below. |
+   | an error, or a version older than 17 | Install JDK 21 as below, then **open a new terminal** and run `java -version` again. |
+
+   | System | Command to install JDK 21 |
    |---|---|
    | Windows | `winget install EclipseAdoptium.Temurin.21.JDK` |
    | macOS (with Homebrew) | `brew install --cask temurin@21` |
    | Ubuntu 22.04 or newer, Debian 13 | `sudo apt install openjdk-21-jdk` |
-   | Debian 12 | `sudo apt install openjdk-17-jdk` |
+   | Debian 12 (no JDK 21 package) | `sudo apt install openjdk-17-jdk` |
 
-   Or download the installer of [Temurin 21](https://adoptium.net) for any system. The JDK that comes with
-   Android Studio also works.
+   Or download the installer of [Temurin 21](https://adoptium.net) for any system.
+
+   **How long the first run takes.** With JDK 21 already installed, the first run only downloads the libraries
+   and takes about 5 to 15 minutes depending on the connection. If Gradle also has to download JDK 21, it can
+   take 10 to 30 minutes, and during that download the terminal only shows `Starting a Gradle Daemon...`: it is not
+   frozen. Later runs open the app in under a minute.
 
 2. Clone the project:
 
@@ -332,15 +348,15 @@ it became Freshly.
 
 - **Android Studio** (or IntelliJ IDEA) with the **Kotlin Multiplatform** plugin. It brings a JDK and installs
   the **Android SDK (API 37)** the first time the project is opened.
-- **Java**: any JDK 17 or newer to start Gradle from a terminal (the one inside Android Studio works). Gradle then
-  downloads the JDK 21 it builds with by itself. For iOS, install a JDK on the Mac itself (for example
+- **Java**: any JDK 17 or newer to start Gradle from a terminal (the one inside Android Studio works). Gradle
+  builds with JDK 21: it uses the one you have installed, or downloads one by itself (about 200 MB). For iOS, install a JDK on the Mac itself (for example
   [Temurin 21](https://adoptium.net)): Xcode runs Gradle in a build step and does not see Android Studio's JDK.
 - **iOS, only on a Mac**: a current Xcode (the project is built with Xcode 27) and an iOS 18.2+ simulator.
   The simulator needs no account; to run on a real iPhone, write your Apple team ID after `TEAM_ID=` in
   `iosApp/Configuration/Config.xcconfig` (a free Apple ID works).
 - **Internet** for the first build (Gradle downloads the dependencies) and for the AI features.
 - **Nothing else to install**: no CocoaPods, no npm, no environment variables and no keys. Gradle downloads every
-  library on the first build, which can take 10 to 30 minutes depending on the connection.
+  library on the first build, which takes about 5 to 15 minutes, or 10 to 30 if it also downloads JDK 21.
 
 Freshly runs on Android 7.0 (API 24) or newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops.
 
