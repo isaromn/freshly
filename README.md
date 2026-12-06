@@ -78,8 +78,10 @@ On Windows, Linux or an Intel Mac, use option B to run the desktop app.
 
 ### Option B: clone and run from source
 
-The desktop app only needs **Git** and a **JDK 17 or newer**. Gradle downloads the JDK 21 it builds with and every
-library by itself; the first run takes a few minutes.
+The desktop app only needs **Git** and a **JDK 17 or newer**. Gradle downloads the JDK 21 it builds with (about
+200 MB) and every library by itself, so the first run can take 10 to 30 minutes depending on the connection. While
+the JDK downloads, the terminal only shows `Starting a Gradle Daemon...` for several minutes: it is not frozen. Later
+runs open the app in under a minute.
 
 1. Check Java with `java -version`. If it is missing or older than 17, install one and **open a new terminal**:
 
@@ -109,8 +111,14 @@ library by itself; the first run takes a few minutes.
    | Android | Open the `freshly` folder in **Android Studio**, wait for the Gradle sync, pick the `androidApp` configuration and a device or emulator, and press **Run** |
    | iOS (Mac with Xcode) | Open `iosApp/iosApp.xcodeproj` in Xcode, pick an iOS 18.2+ simulator and press **Run**. Install a JDK on the Mac first (step 1): Xcode does not see Android Studio's JDK |
 
+Closing the desktop window does not quit Freshly: it keeps running in the system tray (menu bar on macOS) so
+expiration alerts can still fire, and the terminal keeps waiting. To quit, right-click the Freshly tray icon and
+choose **Quit Freshly**, or press `Ctrl+C` in the terminal.
+
 If Gradle says `JAVA_HOME is not set and no 'java' command could be found`, install a JDK as in step 1 and open a
-new terminal. To build Android from a terminal instead of Android Studio, see [Getting started](#getting-started).
+new terminal. Warnings about `iosSimulatorArm64Test` (iOS tests need a Mac) and
+`SLF4J(W): No SLF4J providers were found` are harmless and can be ignored. To build Android from a terminal instead
+of Android Studio, see [Getting started](#getting-started).
 
 ### What to try
 
@@ -332,7 +340,7 @@ it became Freshly.
   `iosApp/Configuration/Config.xcconfig` (a free Apple ID works).
 - **Internet** for the first build (Gradle downloads the dependencies) and for the AI features.
 - **Nothing else to install**: no CocoaPods, no npm, no environment variables and no keys. Gradle downloads every
-  library on the first build, which takes a few minutes.
+  library on the first build, which can take 10 to 30 minutes depending on the connection.
 
 Freshly runs on Android 7.0 (API 24) or newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops.
 
