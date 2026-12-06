@@ -86,10 +86,12 @@ library by itself; the first run takes a few minutes.
    | System | Command |
    |---|---|
    | Windows | `winget install EclipseAdoptium.Temurin.21.JDK` |
-   | macOS | `brew install --cask temurin@21` |
-   | Ubuntu / Debian | `sudo apt install openjdk-21-jdk` |
+   | macOS (with Homebrew) | `brew install --cask temurin@21` |
+   | Ubuntu 22.04 or newer, Debian 13 | `sudo apt install openjdk-21-jdk` |
+   | Debian 12 | `sudo apt install openjdk-17-jdk` |
 
-   The JDK that comes with Android Studio also works.
+   Or download the installer of [Temurin 21](https://adoptium.net) for any system. The JDK that comes with
+   Android Studio also works.
 
 2. Clone the project:
 
