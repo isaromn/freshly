@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/isaromn/freshly/actions/workflows/ci.yml/badge.svg)](https://github.com/isaromn/freshly/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-247%20passing-brightgreen)
-![Shared code](https://img.shields.io/badge/shared%20code-95%25-7F52FF)
+![Shared code](https://img.shields.io/badge/shared%20code-94%25-7F52FF)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -166,7 +166,7 @@ Steps 1 to 5 need no key at all.
 - **One `expect fun` for the language.** `systemLanguageCode()` drives both the UI texts and the prompts sent to
   Gemini, so the AI answers in the language of the device.
 - **Shared data and logic.** SQLDelight (with migrations), Ktor, Koin, the offline recipe engine and the MVI
-  ViewModels all live in `commonMain`; about **95%** of the Kotlin code is shared.
+  ViewModels all live in `commonMain`; about **94%** of the Kotlin code is shared.
 
 ```kotlin
 // commonMain: one contract for every platform
