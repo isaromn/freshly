@@ -104,6 +104,7 @@ itself.
    | Ubuntu 22.04 or newer, Debian 13 | `sudo apt install openjdk-21-jdk` |
    | Debian 12 (no JDK 21 package) | `sudo apt install openjdk-17-jdk` |
 
+   The first time you use winget it may ask you to accept the source agreements: type `Y` and press Enter.
    Or download the installer of [Temurin 21](https://adoptium.net) for any system.
 
    **How long the first run takes.** With JDK 21 already installed, the first run only downloads the libraries
@@ -131,10 +132,15 @@ Closing the desktop window does not quit Freshly: it keeps running in the system
 expiration alerts can still fire, and the terminal keeps waiting. To quit, right-click the Freshly tray icon and
 choose **Quit Freshly**, or press `Ctrl+C` in the terminal.
 
-If Gradle says `JAVA_HOME is not set and no 'java' command could be found`, install a JDK as in step 1 and open a
-new terminal. Warnings about `iosSimulatorArm64Test` (iOS tests need a Mac) and
-`SLF4J(W): No SLF4J providers were found` are harmless and can be ignored. To build Android from a terminal instead
-of Android Studio, see [Getting started](#getting-started).
+**If something goes wrong**
+
+- `JAVA_HOME is not set and no 'java' command could be found`: install a JDK as in step 1 and open a new terminal.
+- `The configured executable does not exist (...\.gradle\jdks\...)` after you removed or changed a JDK: delete the
+  `.gradle` folder inside the `freshly` folder (it is only a local cache) and run the command again.
+- Warnings about `iosSimulatorArm64Test` (iOS tests need a Mac) and `SLF4J(W): No SLF4J providers were found` are
+  harmless and can be ignored.
+
+To build Android from a terminal instead of Android Studio, see [Getting started](#getting-started).
 
 ### What to try
 
