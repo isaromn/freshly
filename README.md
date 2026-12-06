@@ -51,11 +51,68 @@ People who live alone waste the most food per person, and young adults waste mor
 
 ## Judge's walkthrough (2 minutes)
 
-Install the [Android APK or the macOS app](https://github.com/isaromn/freshly/releases/latest), or
-[run it from source](#getting-started) (it needs Android Studio, plus Xcode for iOS). **No API keys to configure**:
-the release builds and the source code include **temporary Gemini and Unsplash keys for the judging period**, so the
-AI scanner, AI recipes and recipe photos work out of the box on Android, iOS and Desktop. Steps 1 to 5 need no key
-at all.
+**No API keys and no environment variables to configure.** The release builds and the source code include
+**temporary Gemini and Unsplash keys for the judging period**, so the AI scanner, AI recipes and recipe photos work
+out of the box on Android, iOS and Desktop.
+
+### Option A: install the release (fastest)
+
+Download the files from the [latest release](https://github.com/isaromn/freshly/releases/latest).
+
+**Android (7.0 or newer)**
+
+1. On the phone, download `Freshly-1.0-android.apk` and open it.
+2. When Android asks, allow installing apps from this source, then tap **Install**.
+3. Open **Freshly**.
+
+On an emulator, drag the APK onto its window, or run `adb install Freshly-1.0-android.apk`.
+
+**macOS (Apple Silicon)**
+
+1. Download `Freshly-1.0-macos.dmg`, open it and drag **Freshly** to **Applications**.
+2. Open Freshly. The app is not notarized, so the first time macOS blocks it: go to
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   Alternatively, run `xattr -dr com.apple.quarantine /Applications/Freshly.app` in Terminal and open it again.
+
+On Windows, Linux or an Intel Mac, use option B to run the desktop app.
+
+### Option B: clone and run from source
+
+The desktop app only needs **Git** and a **JDK 17 or newer**. Gradle downloads the JDK 21 it builds with and every
+library by itself; the first run takes a few minutes.
+
+1. Check Java with `java -version`. If it is missing or older than 17, install one and **open a new terminal**:
+
+   | System | Command |
+   |---|---|
+   | Windows | `winget install EclipseAdoptium.Temurin.21.JDK` |
+   | macOS | `brew install --cask temurin@21` |
+   | Ubuntu / Debian | `sudo apt install openjdk-21-jdk` |
+
+   The JDK that comes with Android Studio also works.
+
+2. Clone the project:
+
+   ```bash
+   git clone https://github.com/isaromn/freshly.git
+   cd freshly
+   ```
+
+3. Run it on the platform you want:
+
+   | Platform | How to run |
+   |---|---|
+   | Desktop on Windows | `.\gradlew.bat :desktopApp:run` |
+   | Desktop on macOS or Linux | `./gradlew :desktopApp:run` |
+   | Android | Open the `freshly` folder in **Android Studio**, wait for the Gradle sync, pick the `androidApp` configuration and a device or emulator, and press **Run** |
+   | iOS (Mac with Xcode) | Open `iosApp/iosApp.xcodeproj` in Xcode, pick an iOS 18.2+ simulator and press **Run**. Install a JDK on the Mac first (step 1): Xcode does not see Android Studio's JDK |
+
+If Gradle says `JAVA_HOME is not set and no 'java' command could be found`, install a JDK as in step 1 and open a
+new terminal. To build Android from a terminal instead of Android Studio, see [Getting started](#getting-started).
+
+### What to try
+
+Steps 1 to 5 need no key at all.
 
 1. Open **Scanner** and tap **Load sample receipt (Demo Mode)**. Edit anything you like and tap
    **Add 5 items to my pantry**. Food that expires soon triggers an alert a few seconds later.
