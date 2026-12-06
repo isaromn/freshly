@@ -341,51 +341,42 @@ it became Freshly.
 
 ## Getting started
 
+To clone and run Freshly on Desktop, Android or iOS, follow
+[Option B: clone and run from source](#option-b-clone-and-run-from-source). Freshly runs on Android 7.0 (API 24) or
+newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops. The notes below are for developers who want to go
+further.
+
 <details>
-<summary><b>Requirements, setup and run</b></summary>
+<summary><b>Developer notes</b></summary>
 
-**Requirements**
+**IDE.** Android Studio or IntelliJ IDEA with the **Kotlin Multiplatform** plugin. Android Studio installs the
+Android SDK (API 37) the first time the project is opened.
 
-- **Android Studio** (or IntelliJ IDEA) with the **Kotlin Multiplatform** plugin. It brings a JDK and installs
-  the **Android SDK (API 37)** the first time the project is opened.
-- **Java**: any JDK 17 or newer to start Gradle from a terminal (the one inside Android Studio works). Gradle
-  builds with JDK 21: it uses the one you have installed, or downloads one by itself (about 200 MB). For iOS, install a JDK on the Mac itself (for example
-  [Temurin 21](https://adoptium.net)): Xcode runs Gradle in a build step and does not see Android Studio's JDK.
-- **iOS, only on a Mac**: a current Xcode (the project is built with Xcode 27) and an iOS 18.2+ simulator.
-  The simulator needs no account; to run on a real iPhone, write your Apple team ID after `TEAM_ID=` in
-  `iosApp/Configuration/Config.xcconfig` (a free Apple ID works).
-- **Internet** for the first build (Gradle downloads the dependencies) and for the AI features.
-- **Nothing else to install**: no CocoaPods, no npm, no environment variables and no keys. Gradle downloads every
-  library on the first build, which takes about 5 to 15 minutes, or 10 to 30 if it also downloads JDK 21.
-
-Freshly runs on Android 7.0 (API 24) or newer, iOS 18.2 or newer, and macOS, Windows or Linux desktops.
-
-If you build Android from a terminal without ever opening the project in Android Studio, tell Gradle where the
-Android SDK is: either set `ANDROID_HOME`, or add `sdk.dir=/path/to/Android/sdk` to `local.properties`
-(Android Studio writes that line for you).
-
-Even with no API key at all the app works: the scanner has Demo Mode, recipes come from the offline engine and
-each recipe shows the illustration of its category.
-
-**Setup**
+**Android from a terminal.** Without opening the project in Android Studio, tell Gradle where the Android SDK is:
+set `ANDROID_HOME`, or add `sdk.dir=/path/to/Android/sdk` to `local.properties` (Android Studio writes that line for
+you). Then, with a device or emulator connected:
 
 ```bash
-git clone https://github.com/isaromn/freshly.git
-cd freshly
+./gradlew :androidApp:installDebug
 ```
 
-No key setup is needed: the project includes temporary API keys for the judging period, so it runs with its AI features right
-after cloning. To use your own keys, see [Add your API keys](#add-your-api-keys).
+**Desktop with hot reload.**
 
-**Run**
+```bash
+./gradlew :desktopApp:hotRun --auto
+```
 
-| Platform | Command |
-|---|---|
-| Android | `./gradlew :androidApp:installDebug` with a device or emulator connected, or *Run* in the IDE |
-| Desktop | `./gradlew :desktopApp:run` (hot reload: `./gradlew :desktopApp:hotRun --auto`) |
-| iOS | Open `iosApp/iosApp.xcodeproj` in Xcode, pick a simulator and run the `iosApp` scheme |
+**iOS.**
 
-The iOS build links the system SQLite library through `iosApp/Configuration/Config.xcconfig`.
+- The project is built with Xcode 27. The iOS 18.2+ simulator needs no Apple account.
+- Install a JDK on the Mac itself (for example [Temurin 21](https://adoptium.net)): Xcode runs Gradle in a build
+  step and does not see Android Studio's JDK.
+- To run on a real iPhone, write your Apple team ID after `TEAM_ID=` in `iosApp/Configuration/Config.xcconfig`
+  (a free Apple ID works).
+- The iOS build links the system SQLite library through `iosApp/Configuration/Config.xcconfig`.
+
+**Without API keys.** The app still works: the scanner has Demo Mode, recipes come from the offline engine and each
+recipe shows the illustration of its category. To use your own keys, see [Add your API keys](#add-your-api-keys).
 
 </details>
 
@@ -440,7 +431,7 @@ GEMINI_API_KEY=paste_your_gemini_key_here
 UNSPLASH_ACCESS_KEY=paste_your_unsplash_access_key_here
 ```
 
-**4. Build and run the app again** on any platform (see [Run](#getting-started)). After changing a key, run it
+**4. Build and run the app again** on any platform (see [Option B](#option-b-clone-and-run-from-source)). After changing a key, run it
 again so Gradle regenerates the shared `Secrets` object.
 
 > `local.properties` is listed in `.gitignore`, so it never reaches GitHub. Never put a real key in any other file.
